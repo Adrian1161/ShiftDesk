@@ -9,8 +9,6 @@ This document tracks implementation, breakdown of tasks, and current progress.
 - [] User Story 18
 - [] User Story 19
 
-### User Stories
-
 ## 🟡 To Do
 ---
 - [] User Story 6
