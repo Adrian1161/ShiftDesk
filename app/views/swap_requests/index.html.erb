@@ -1,0 +1,50 @@
+<% content_for :title, "Shift offers · #{@business.name}" %>
+
+<h1>Shift offers</h1>
+
+<% if @offers.any? %>
+  <table>
+    <caption>Shifts your coworkers at <%= @business.name %> are offering. A manager must approve any shift you accept.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Time</th>
+        <th scope="col">Offered by</th>
+        <th scope="col">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @offers.each do |offer| %>
+        <% shift = offer.shift %>
+        <tr>
+          <td><%= shift.starts_at.strftime("%A, %b %-d, %Y") %></td>
+          <td><%= shift.starts_at.strftime("%-I:%M %p") %> – <%= shift.ends_at.strftime("%-I:%M %p") %></td>
+          <td><%= offer.requester.user.name %></td>
+          <td>
+            <%= button_to "Accept", accept_business_swap_request_path(@business, offer), method: :patch,
+                  aria: { label: "Accept #{offer.requester.user.name}'s #{shift.starts_at.strftime('%A, %b %-d')} shift" } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No coworkers are offering shifts right now.</p>
+<% end %>
+
+<% if @accepted_by_me.any? %>
+  <h2>Shifts you accepted</h2>
+  <p>These become yours once a manager approves them.</p>
+  <ul>
+    <% @accepted_by_me.each do |swap_request| %>
+      <% shift = swap_request.shift %>
+      <li>
+        <%= shift.starts_at.strftime("%A, %b %-d, %Y") %>,
+        <%= shift.starts_at.strftime("%-I:%M %p") %> – <%= shift.ends_at.strftime("%-I:%M %p") %>,
+        from <%= swap_request.requester.user.name %>: waiting for manager approval
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<p><%= link_to "Back to #{@business.name}", @business %></p>
