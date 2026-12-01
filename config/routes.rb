@@ -13,6 +13,8 @@ Rails.application.routes.draw do
     resources :swap_approvals, only: [ :index ] do
       patch :approve, on: :member
       patch :reject, on: :member
+    resources :swap_requests, only: [ :index, :create ] do
+      patch :accept, on: :member
     end
   end
 

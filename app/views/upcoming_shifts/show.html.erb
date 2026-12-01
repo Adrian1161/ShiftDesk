@@ -10,14 +10,26 @@
         <th scope="col">Date</th>
         <th scope="col">Time</th>
         <th scope="col">Notes</th>
+        <th scope="col">Swap</th>
       </tr>
     </thead>
     <tbody>
       <% @shifts.each do |shift| %>
+        <% swap_request = shift.unresolved_swap_request %>
         <tr>
           <td><%= shift.starts_at.strftime("%A, %b %-d, %Y") %></td>
           <td><%= shift.starts_at.strftime("%-I:%M %p") %> – <%= shift.ends_at.strftime("%-I:%M %p") %></td>
           <td><%= shift.notes %></td>
+          <td>
+            <% if swap_request&.accepted? %>
+              Accepted by <%= swap_request.taker.user.name %>, waiting for manager approval
+            <% elsif swap_request&.offered? %>
+              Offered, waiting for a coworker to accept
+            <% elsif shift.starts_at > Time.current %>
+              <%= button_to "Offer to a coworker", business_swap_requests_path(@business, shift_id: shift.id),
+                    aria: { label: "Offer your #{shift.starts_at.strftime('%A, %b %-d')} shift to a coworker" } %>
+            <% end %>
+          </td>
         </tr>
       <% end %>
     </tbody>
