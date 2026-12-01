@@ -9,6 +9,11 @@ Rails.application.routes.draw do
       resources :shifts, only: [ :new, :create ]
     end
     resource :upcoming_shifts, only: :show
+
+    resources :swap_approvals, only: [ :index ] do
+      patch :approve, on: :member
+      patch :reject, on: :member
+    end
   end
 
   resource :session, only: [ :new, :create, :destroy ]
