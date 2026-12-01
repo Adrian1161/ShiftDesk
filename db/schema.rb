@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_02_011021) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
   create_table "availabilities", force: :cascade do |t|
     t.integer "membership_id", null: false
     t.integer "day_of_week", null: false
@@ -81,6 +81,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_011021) do
     t.index ["schedule_week_id"], name: "index_shifts_on_schedule_week_id"
   end
 
+  create_table "swap_requests", force: :cascade do |t|
+    t.integer "shift_id", null: false
+    t.integer "requester_id", null: false
+    t.integer "taker_id"
+    t.string "status", default: "offered", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["requester_id"], name: "index_swap_requests_on_requester_id"
+    t.index ["shift_id"], name: "index_swap_requests_on_shift_id"
+    t.index ["shift_id"], name: "index_swap_requests_on_shift_id_when_unresolved", unique: true, where: "status IN ('offered', 'accepted')"
+    t.index ["taker_id"], name: "index_swap_requests_on_taker_id"
+  end
+
   create_table "time_off_requests", force: :cascade do |t|
     t.integer "membership_id", null: false
     t.date "start_date", null: false
@@ -108,5 +121,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_011021) do
   add_foreign_key "schedule_weeks", "businesses"
   add_foreign_key "shifts", "memberships"
   add_foreign_key "shifts", "schedule_weeks"
+  add_foreign_key "swap_requests", "memberships", column: "requester_id"
+  add_foreign_key "swap_requests", "memberships", column: "taker_id"
+  add_foreign_key "swap_requests", "shifts"
   add_foreign_key "time_off_requests", "memberships"
 end

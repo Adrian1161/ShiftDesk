@@ -1,6 +1,8 @@
 class Shift < ApplicationRecord
     belongs_to :schedule_week
     belongs_to :membership, optional: true
+    has_many :swap_requests, dependent: :destroy
+    has_one :unresolved_swap_request, -> { unresolved }, class_name: "SwapRequest"
 
     validates :starts_at, :ends_at, presence: true
     validate :ends_after_start
