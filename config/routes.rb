@@ -4,6 +4,8 @@ Rails.application.routes.draw do
 
   resources :businesses, only: [ :new, :create, :show ] do
     resources :invitations, only: [ :new, :create ]
+    resources :memberships, only: [ :update, :destroy ]
+    resource :labor_summary, only: :show
     resources :schedule_weeks, only: [ :index, :show ] do
       patch :publish, on: :member
       resources :shifts, only: [ :new, :create ]
