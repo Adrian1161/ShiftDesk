@@ -1,7 +1,6 @@
 require "rails_helper"
 RSpec.describe "Swap approvals", type: :request do
-
-    let(:business) { Business.create!(name: "Corner Cafe") } 
+    let(:business) { Business.create!(name: "Corner Cafe") }
 
     let(:week) do
   business.schedule_weeks.create!(
@@ -23,7 +22,7 @@ RSpec.describe "Swap approvals", type: :request do
 
     def sign_in(membership)
         post session_path,
-            params: { email: membership.user.email, password: "secret123"}
+            params: { email: membership.user.email, password: "secret123" }
     end
 
     let(:manager) { member("Morgan Manager", role: "manager") }
@@ -38,7 +37,7 @@ RSpec.describe "Swap approvals", type: :request do
         )
     end
 
-    let(:swap_request) do 
+    let(:swap_request) do
         request = SwapRequest.create!(shift: shift, requester: tom)
         request.accept_by(jeff)
         request
@@ -59,7 +58,7 @@ RSpec.describe "Swap approvals", type: :request do
         expect(response.body).to include("Tom Employee", "Jeff Coworker")
     end
 
-    it "does not allow an employee to view pending approvals" do 
+    it "does not allow an employee to view pending approvals" do
         sign_in(tom)
         get business_swap_approvals_path(business)
         expect(response).to redirect_to(root_path)
@@ -73,7 +72,7 @@ RSpec.describe "Swap approvals", type: :request do
         expect(shift.reload.membership).to eq(jeff)
     end
 
-    it "allows a manager to deny a swap request" do 
+    it "allows a manager to deny a swap request" do
         swap_request
         sign_in(manager)
         patch reject_business_swap_approval_path(business, swap_request)
@@ -90,7 +89,7 @@ RSpec.describe "Swap approvals", type: :request do
         expect(flash[:alert]).to eq("This swap request is no longer awaiting approval.")
     end
 
-    it "does not reject a swap request that is no longer pending" do 
+    it "does not reject a swap request that is no longer pending" do
         swap_request.update!(status: :approved)
         sign_in(manager)
         patch reject_business_swap_approval_path(business, swap_request)
