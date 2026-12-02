@@ -5,11 +5,18 @@ class MembershipsController < ApplicationController
   before_action :set_membership
 
   def update
-    if @membership.role == "owner" || membership_params[:role] == "owner"
+    if @membership.role == "owner"
       return redirect_to @business, alert: "The owner role cannot be changed here."
     end
 
-    if @membership.update(membership_params)
+    requested_role = params.require(:membership)[:role].to_s
+    unless requested_role.in?(%w[manager employee])
+      return redirect_to @business, alert: "Choose employee or manager role."
+    end
+
+    @membership.role = requested_role
+    @membership.hourly_rate = params.require(:membership).permit(:hourly_rate)[:hourly_rate]
+    if @membership.save
       redirect_to @business, notice: "Employee updated."
     else
       redirect_to @business, alert: @membership.errors.full_messages.to_sentence
@@ -37,9 +44,5 @@ class MembershipsController < ApplicationController
 
   def set_membership
     @membership = @business.memberships.find(params[:id])
-  end
-
-  def membership_params
-    params.require(:membership).permit(:role, :hourly_rate)
   end
 end
