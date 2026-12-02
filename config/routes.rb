@@ -6,7 +6,7 @@ Rails.application.routes.draw do
     resources :invitations, only: [ :new, :create ]
     resources :schedule_weeks, only: [ :index, :show ] do
       patch :publish, on: :member
-      resources :shifts, only: [ :new, :create ]
+      resources :shifts, only: [ :new, :create, :edit, :update, :destroy ]
     end
     resource :upcoming_shifts, only: :show
     resources :swap_requests, only: [ :index, :create ] do

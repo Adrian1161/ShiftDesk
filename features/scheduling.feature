@@ -22,3 +22,29 @@ Feature: Create and assign shifts
     Given I am signed in as "Adrian Manager"
     When I create a shift for "Jeff Employee" on "2026-11-03" from "17:00" to "09:00"
     Then I should see "Ends at must be after the start time"
+
+  Scenario: Manager edits an existing shift
+    Given I am signed in as "Adrian Manager"
+    And "Jeff Employee" has a shift on "2026-11-03" from "09:00" to "17:00"
+    When I edit the shift to run from "10:00" to "18:00"
+    Then I should see "Shift was updated."
+    And the shift should run from "10:00" to "18:00"
+
+  Scenario: Manager deletes an existing shift
+    Given I am signed in as "Adrian Manager"
+    And "Jeff Employee" has a shift on "2026-11-03" from "09:00" to "17:00"
+    When I delete the shift
+    Then I should see "Shift was deleted."
+    And the shift should no longer exist
+
+  Scenario: Employee cannot edit an existing shift
+    Given I am signed in as "Jeff Employee"
+    And "Jeff Employee" has a shift on "2026-11-03" from "09:00" to "17:00"
+    When I try to open the edit shift form
+    Then I should see a forbidden response
+
+  Scenario: Manager cannot update a shift with an invalid time
+    Given I am signed in as "Adrian Manager"
+    And "Jeff Employee" has a shift on "2026-11-03" from "09:00" to "17:00"
+    When I edit the shift to run from "17:00" to "09:00"
+    Then I should see "Ends at must be after the start time"
