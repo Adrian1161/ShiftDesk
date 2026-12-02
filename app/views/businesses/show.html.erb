@@ -4,6 +4,11 @@
   <%= link_to "My upcoming shifts", business_upcoming_shifts_path(@business) %> ·
   <%= link_to "Shift offers", business_swap_requests_path(@business) %> ·
   <%= link_to "Schedules", business_schedule_weeks_path(@business) %>
+
+  <% membership = @business.memberships.find_by(user: current_user) %>
+  <% if membership&.manages_schedule? %>
+    · <%= link_to "Pending swap approvals", business_swap_approvals_path(@business) %>
+  <% end %>
 </p>
 
 <h2>Team</h2>
