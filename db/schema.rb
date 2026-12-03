@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_000001) do
   create_table "availabilities", force: :cascade do |t|
     t.integer "membership_id", null: false
     t.integer "day_of_week", null: false
@@ -53,6 +53,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
     t.string "role", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "hourly_rate", precision: 10, scale: 2, default: "0.0", null: false
     t.index ["business_id"], name: "index_memberships_on_business_id"
     t.index ["user_id", "business_id"], name: "index_memberships_on_user_id_and_business_id", unique: true
     t.index ["user_id"], name: "index_memberships_on_user_id"

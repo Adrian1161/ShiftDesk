@@ -1,0 +1,25 @@
+<h1>Pending Swap Approvals</h1>
+
+<% @pending_approvals.each do |swap_request| %>
+    <p>
+        Offered by: <%= swap_request.requester.user.name %>
+    </p>
+
+    <p>
+        Accepted by: <%= swap_request.taker.user.name %>
+    </p>
+
+    <p>
+        Start Time: <%= swap_request.shift.starts_at.strftime("%B %d, %Y at %I:%M %p") %>
+    </p>
+
+    <p>
+        End Time: <%= swap_request.shift.ends_at.strftime("%B %d, %Y at %I:%M %p") %>
+    </p>
+
+    <%= button_to "Approve", approve_business_swap_approval_path(@business, swap_request), method: :patch %>
+
+    <%= button_to "Deny", reject_business_swap_approval_path(@business, swap_request), method: :patch %>
+    
+    
+<% end %>

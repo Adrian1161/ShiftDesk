@@ -1,8 +1,22 @@
 <h1><%= @business.name %></h1>
 
+<% owner = @business.memberships.exists?(user: current_user, role: "owner") %>
+
 <h2>Team</h2>
 <ul>
   <% @business.memberships.includes(:user).each do |membership| %>
-    <li><%= membership.user.name %> (<%= membership.role %>)</li>
+    <li>
+      <%= membership.user.name %> (<%= membership.role %>)
+      <% if owner && membership.role != "owner" %>
+        <%= form_with model: [ @business, membership ] do |form| %>
+          <%= form.label :role, "Role for #{membership.user.name}" %>
+          <%= form.select :role, [ [ "Employee", "employee" ], [ "Manager", "manager" ] ] %>
+          <%= form.label :hourly_rate, "Hourly rate for #{membership.user.name}" %>
+          <%= form.number_field :hourly_rate, min: 0, step: 0.01, required: true %>
+          <%= form.submit "Save changes" %>
+        <% end %>
+        <%= button_to "Remove #{membership.user.name}", business_membership_path(@business, membership), method: :delete %>
+      <% end %>
+    </li>
   <% end %>
 </ul>

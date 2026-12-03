@@ -4,11 +4,19 @@ Rails.application.routes.draw do
 
   resources :businesses, only: [ :new, :create, :show ] do
     resources :invitations, only: [ :new, :create ]
+    resources :memberships, only: [ :update, :destroy ]
+    resource :labor_summary, only: :show
     resources :schedule_weeks, only: [ :index, :show ] do
       patch :publish, on: :member
-      resources :shifts, only: [ :new, :create ]
+      resources :shifts, only: [ :new, :create, :edit, :update, :destroy ]
     end
     resource :upcoming_shifts, only: :show
+
+    resources :swap_approvals, only: [ :index ] do
+      patch :approve, on: :member
+      patch :reject, on: :member
+    end
+
     resources :swap_requests, only: [ :index, :create ] do
       patch :accept, on: :member
     end
