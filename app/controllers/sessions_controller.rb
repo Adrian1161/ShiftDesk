@@ -6,7 +6,7 @@ class SessionsController < ApplicationController
     if user
       reset_session
       session[:user_id] = user.id
-      redirect_to user.businesses.first || root_path
+      redirect_to user.businesses.first || root_path, notice: "Welcome back, #{user.name}."
     else
       flash.now[:alert] = "Invalid email or password."
       render :new, status: :unprocessable_content
@@ -15,6 +15,6 @@ class SessionsController < ApplicationController
 
   def destroy
     reset_session
-    redirect_to root_path
+    redirect_to new_session_path, notice: "You have signed out."
   end
 end
