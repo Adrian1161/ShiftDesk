@@ -14,6 +14,7 @@ Feature: Shared layout and navigation
     Then I should see "Welcome back, Sam Employee."
     And the navigation bar should show "My upcoming shifts, Shift offers, Schedules, Request time off"
     And the navigation bar should not show "Invite an employee"
+    And the navigation bar should not show "Pending swap approvals"
     When I follow "Schedules" in the navigation bar
     Then I should see "Schedules for Corner Cafe"
     When I follow "My upcoming shifts" in the navigation bar
@@ -24,8 +25,15 @@ Feature: Shared layout and navigation
   Scenario: Owner sees the pages for running the business
     Given "Alex Owner" is the owner of "Corner Cafe"
     And I am signed in as "Alex Owner"
-    Then the navigation bar should show "Schedules, Invite an employee"
+    Then the navigation bar should show "Schedules, Pending swap approvals, Invite an employee, Weekly labor summary"
     And the navigation bar should not show "My upcoming shifts"
+    When I follow "Weekly labor summary" in the navigation bar
+    Then the page heading should be "Weekly labor summary"
+
+  Scenario: Manager reaches swap approvals from the navigation bar
+    Given I am signed in as "Morgan Manager"
+    When I follow "Pending swap approvals" in the navigation bar
+    Then the page heading should be "Pending Swap Approvals"
 
   Scenario: Signing out is confirmed
     Given I am signed in as "Sam Employee"

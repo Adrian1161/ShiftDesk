@@ -50,18 +50,20 @@ RSpec.describe "Shared layout and navigation", type: :request do
       expect(response.body).to include("Signed in as Sam Employee", "Sign out")
     end
 
-    it "shows a manager the same pages as an employee" do
+    it "shows a manager an employee's pages plus swap approvals" do
       sign_in(member("manager", "Morgan Manager"))
       follow_redirect!
 
-      expect(nav_labels).to eq([ "Home", "My upcoming shifts", "Shift offers", "Schedules", "Request time off" ])
+      expect(nav_labels).to eq([ "Home", "My upcoming shifts", "Shift offers", "Schedules",
+                                 "Pending swap approvals", "Request time off" ])
     end
 
     it "shows an owner the pages for running the business" do
       sign_in(member("owner", "Alex Owner"))
       follow_redirect!
 
-      expect(nav_labels).to eq([ "Home", "Schedules", "Invite an employee" ])
+      expect(nav_labels).to eq([ "Home", "Schedules", "Pending swap approvals",
+                                 "Invite an employee", "Weekly labor summary" ])
     end
 
     it "links to the business the person belongs to" do

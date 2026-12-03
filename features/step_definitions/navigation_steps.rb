@@ -24,6 +24,10 @@ Then("the navigation bar should show {string}") do |labels|
   end
 end
 
+Then("the page heading should be {string}") do |heading|
+  expect(page).to have_css("main h1", text: heading)
+end
+
 Then("the navigation bar should not show {string}") do |label|
   within("nav[aria-label='Main']") { expect(page).not_to have_link(label) }
 end
