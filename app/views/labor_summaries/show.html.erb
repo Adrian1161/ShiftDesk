@@ -1,0 +1,45 @@
+<% content_for :title, "Labor summary · #{@business.name}" %>
+
+<h1>Weekly labor summary</h1>
+
+<%= form_with url: business_labor_summary_path(@business), method: :get do |form| %>
+  <%= form.label :week_start, "Week containing" %>
+  <%= form.date_field :week_start, value: @week_start, required: true %>
+  <%= form.submit "Show week" %>
+<% end %>
+
+<% if @schedule_week %>
+  <h2><%= @schedule_week %></h2>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Employee</th>
+        <th scope="col">Scheduled hours</th>
+        <th scope="col">Hourly rate</th>
+        <th scope="col">Cost</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @rows.each do |row| %>
+        <tr>
+          <th scope="row"><%= row[:membership].user.name %></th>
+          <td><%= number_with_precision(row[:hours], precision: 2) %></td>
+          <td><%= number_to_currency(row[:membership].hourly_rate) %></td>
+          <td><%= number_to_currency(row[:cost]) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row">Total</th>
+        <td><%= number_with_precision(@total_hours, precision: 2) %></td>
+        <td></td>
+        <td><%= number_to_currency(@total_cost) %></td>
+      </tr>
+    </tfoot>
+  </table>
+<% else %>
+  <p>No published schedule for this week.</p>
+<% end %>
+
+<p><%= link_to "Back to #{@business.name}", @business %></p>
