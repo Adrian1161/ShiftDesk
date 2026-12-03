@@ -11,6 +11,12 @@ Rails.application.routes.draw do
       resources :shifts, only: [ :new, :create ]
     end
     resource :upcoming_shifts, only: :show
+
+    resources :swap_approvals, only: [ :index ] do
+      patch :approve, on: :member
+      patch :reject, on: :member
+    end
+
     resources :swap_requests, only: [ :index, :create ] do
       patch :accept, on: :member
     end
