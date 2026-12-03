@@ -8,7 +8,7 @@ Rails.application.routes.draw do
     resource :labor_summary, only: :show
     resources :schedule_weeks, only: [ :index, :show ] do
       patch :publish, on: :member
-      resources :shifts, only: [ :new, :create ]
+      resources :shifts, only: [ :new, :create, :edit, :update, :destroy ]
     end
     resource :upcoming_shifts, only: :show
 

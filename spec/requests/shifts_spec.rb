@@ -158,4 +158,143 @@ RSpec.describe "Shifts", type: :request do
             }.not_to change(Shift, :count)
         end
     end
+    describe "GET edit form" do
+        it "allows a manager to view the edit shift form" do
+            manager_membership
+            employee_membership
+            schedule_week
+
+            shift = Shift.create!(
+                schedule_week: schedule_week,
+                membership: employee_membership,
+                starts_at: schedule_week.week_start.to_time + 10.hours,
+                ends_at: schedule_week.week_start.to_time + 18.hours
+            )
+            sign_in(manager)
+
+            get edit_business_schedule_week_shift_path(
+                business, schedule_week, shift
+            )
+            expect(response).to have_http_status(:ok)
+            expect(response.body).to include("Edit Shift")
+            expect(response.body).to include("Test Employee")
+        end
+    end
+
+    describe "PATCH update shift" do
+        it "allows a manager to update a shift while keeping the same employee" do
+            manager_membership
+            employee_membership
+            schedule_week
+
+            shift = Shift.create!(
+                schedule_week: schedule_week,
+                membership: employee_membership,
+                starts_at: schedule_week.week_start.to_time + 10.hours,
+                ends_at: schedule_week.week_start.to_time + 18.hours
+            )
+
+            sign_in(manager)
+
+            patch business_schedule_week_shift_path(
+                business, schedule_week, shift
+            ), params: {
+                date: schedule_week.week_start.to_s,
+                start_time: "12:00",
+                end_time: "20:00",
+                shift: {
+                    membership_id: employee_membership.id
+            }
+        }
+        expect(response).to have_http_status(:redirect)
+
+        shift.reload
+        expect(shift.membership).to eq(employee_membership)
+        expect(shift.starts_at.hour).to eq(12)
+        expect(shift.ends_at.hour).to eq(20)
+        end
+    end
+
+    describe "DELETE destroy shift" do
+        it "allows a manager to delete a shift" do
+            manager_membership
+            employee_membership
+            schedule_week
+
+            shift = Shift.create!(
+                schedule_week: schedule_week,
+                membership: employee_membership,
+                starts_at: schedule_week.week_start.to_time + 10.hours,
+                ends_at: schedule_week.week_start.to_time + 18.hours
+            )
+
+            sign_in(manager)
+
+            expect {
+                delete business_schedule_week_shift_path(
+                    business, schedule_week, shift
+                )
+            }.to change(Shift, :count).by(-1)
+
+            expect(response).to have_http_status(:redirect)
+        end
+    end
+
+    describe "GET edit form as employee" do
+        it "does not allow an employee to view the edit shift form" do
+            manager_membership
+            employee_membership
+            schedule_week
+
+            shift = Shift.create!(
+                schedule_week: schedule_week,
+                membership: employee_membership,
+                starts_at: schedule_week.week_start.to_time + 10.hours,
+                ends_at: schedule_week.week_start.to_time + 18.hours
+            )
+
+            sign_in(employee)
+
+            get edit_business_schedule_week_shift_path(
+                business, schedule_week, shift
+            )
+
+            expect(response).to have_http_status(:forbidden)
+        end
+    end
+
+    describe "PATCH update shift with invalid time" do
+        it "does not update a shift with an invalid time range" do
+            manager_membership
+            employee_membership
+            schedule_week
+
+            shift = Shift.create!(
+                schedule_week: schedule_week,
+                membership: employee_membership,
+                starts_at: schedule_week.week_start.to_time + 10.hours,
+                ends_at: schedule_week.week_start.to_time + 18.hours
+            )
+
+            sign_in(manager)
+
+            patch business_schedule_week_shift_path(
+                business, schedule_week, shift
+            ), params: {
+                date: schedule_week.week_start.to_s,
+                start_time: "18:00",
+                end_time: "10:00",
+                shift: {
+                    membership_id: employee_membership.id
+                }
+            }
+
+            expect(response).to have_http_status(:unprocessable_content)
+            expect(response).to render_template(:edit)
+
+            shift.reload
+            expect(shift.starts_at.hour).to eq(10)
+            expect(shift.ends_at.hour).to eq(18)
+        end
+    end
 end

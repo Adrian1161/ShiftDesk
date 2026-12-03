@@ -30,6 +30,38 @@ class ShiftsController < ApplicationController
     end
   end
 
+  def edit
+    @shift = @schedule_week.shifts.find(params[:id])
+    @memberships = @business.memberships
+  end
+
+  def update
+    @shift = @schedule_week.shifts.find(params[:id])
+
+    date = params[:date]
+
+    start_datetime = Time.zone.parse("#{date} #{params[:start_time]}")
+    end_datetime = Time.zone.parse("#{date} #{params[:end_time]}")
+
+    if @shift.update(
+      starts_at: start_datetime,
+      ends_at: end_datetime,
+      membership_id: params[:shift][:membership_id]
+    )
+      redirect_to [ @business, @schedule_week ], notice: "Shift was updated."
+    else
+      @memberships = @business.memberships
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @shift = @schedule_week.shifts.find(params[:id])
+    @shift.destroy
+
+    redirect_to [ @business, @schedule_week ], notice: "Shift was deleted."
+  end
+
   private
 
   def set_business
