@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  resources :time_off_requests, only: [:index, :new, :create ] do
+  resources :time_off_requests, only: [ :index, :new, :create ] do
     member do
       patch :approve
       patch :deny
@@ -26,7 +26,7 @@ Rails.application.routes.draw do
       patch :accept, on: :member
     end
 
-    resources :time_off_requests, only: [:index, :new, :create] do
+    resources :time_off_requests, only: [ :index, :new, :create ] do
       member do
         patch :approve
         patch :deny
