@@ -167,8 +167,8 @@ RSpec.describe "Shifts", type: :request do
             shift = Shift.create!(
                 schedule_week: schedule_week,
                 membership: employee_membership,
-                starts_at: schedule_week.week_start.to_time + 10.hours,
-                ends_at: schedule_week.week_start.to_time + 18.hours
+                starts_at: schedule_week.week_start.in_time_zone + 10.hours,
+                ends_at: schedule_week.week_start.in_time_zone + 18.hours
             )
             sign_in(manager)
 
@@ -190,8 +190,8 @@ RSpec.describe "Shifts", type: :request do
             shift = Shift.create!(
                 schedule_week: schedule_week,
                 membership: employee_membership,
-                starts_at: schedule_week.week_start.to_time + 10.hours,
-                ends_at: schedule_week.week_start.to_time + 18.hours
+                starts_at: schedule_week.week_start.in_time_zone + 10.hours,
+                ends_at: schedule_week.week_start.in_time_zone + 18.hours
             )
 
             sign_in(manager)
@@ -224,8 +224,8 @@ RSpec.describe "Shifts", type: :request do
             shift = Shift.create!(
                 schedule_week: schedule_week,
                 membership: employee_membership,
-                starts_at: schedule_week.week_start.to_time + 10.hours,
-                ends_at: schedule_week.week_start.to_time + 18.hours
+                starts_at: schedule_week.week_start.in_time_zone + 10.hours,
+                ends_at: schedule_week.week_start.in_time_zone + 18.hours
             )
 
             sign_in(manager)
@@ -249,8 +249,8 @@ RSpec.describe "Shifts", type: :request do
             shift = Shift.create!(
                 schedule_week: schedule_week,
                 membership: employee_membership,
-                starts_at: schedule_week.week_start.to_time + 10.hours,
-                ends_at: schedule_week.week_start.to_time + 18.hours
+                starts_at: schedule_week.week_start.in_time_zone + 10.hours,
+                ends_at: schedule_week.week_start.in_time_zone + 18.hours
             )
 
             sign_in(employee)
@@ -272,8 +272,8 @@ RSpec.describe "Shifts", type: :request do
             shift = Shift.create!(
                 schedule_week: schedule_week,
                 membership: employee_membership,
-                starts_at: schedule_week.week_start.to_time + 10.hours,
-                ends_at: schedule_week.week_start.to_time + 18.hours
+                starts_at: schedule_week.week_start.in_time_zone + 10.hours,
+                ends_at: schedule_week.week_start.in_time_zone + 18.hours
             )
 
             sign_in(manager)
@@ -290,7 +290,7 @@ RSpec.describe "Shifts", type: :request do
             }
 
             expect(response).to have_http_status(:unprocessable_content)
-            expect(response).to render_template(:edit)
+            expect(response.body).to include("Edit Shift")
 
             shift.reload
             expect(shift.starts_at.hour).to eq(10)

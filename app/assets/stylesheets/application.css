@@ -8,3 +8,190 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
+/* Shared layout (Story 14). Colour pairs meet WCAG AA: 4.5:1 for text, 3:1 for focus outlines. */
+:root {
+  --text: #1a1a1a;         /* 17.4:1 on white */
+  --muted: #4a4a4a;        /* 8.9:1 on white */
+  --link: #0b5cad;         /* 6.7:1 on white */
+  --nav-bg: #1f3a5f;       /* white text 11.5:1 */
+  --focus-light: #0b5cad;
+  --focus-dark: #ffd166;   /* 8:1 on --nav-bg */
+  --notice-bg: #e8f5ec;
+  --notice-border: #1d7a3e;
+  --alert-bg: #fdecea;
+  --alert-border: #b3261e;
+  --border: #c4c4c4;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: #fff;
+}
+
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-light);
+  outline-offset: 2px;
+}
+
+/* Hidden until a keyboard user tabs to it. */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  color: var(--link);
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--nav-bg);
+  color: #fff;
+}
+
+.site-header a {
+  color: #fff;
+}
+
+.site-header :focus-visible {
+  outline-color: var(--focus-dark);
+}
+
+.site-name {
+  font-weight: 700;
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a {
+  display: inline-block;
+  padding: 0.25rem 0;
+}
+
+/* The current page is marked by more than colour: bold and underlined. */
+.site-nav a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration-thickness: 3px;
+}
+
+.site-nav-account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.site-nav-account form {
+  margin: 0;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+.flash {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 5px solid;
+}
+
+.flash-notice {
+  background: var(--notice-bg);
+  border-color: var(--notice-border);
+}
+
+.flash-alert {
+  background: var(--alert-bg);
+  border-color: var(--alert-border);
+}
+
+button,
+input[type="submit"] {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--link);
+  border-radius: 4px;
+  background: var(--link);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-header button {
+  border-color: #fff;
+  background: transparent;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  padding: 0.3rem;
+  border: 1px solid #767676; /* 4.5:1 on white, so field edges are visible */
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+caption {
+  text-align: left;
+  color: var(--muted);
+  padding-bottom: 0.5rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+td form {
+  margin: 0;
+}
