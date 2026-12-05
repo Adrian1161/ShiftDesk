@@ -1,53 +1,45 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <title>Create Shift</title>
-    </head>
+<% content_for :title, "Create shift · #{@schedule_week}" %>
 
-    <body>
-        <h1>Create Shift</h1>
+<h1>Create Shift</h1>
+<p><%= @schedule_week %></p>
 
-        <% if @shift.errors.any? %>
-            <div>
-                <% @shift.errors.full_messages.each do |message| %>
-                    <p><%= message %></p>
-                <% end %>
-            </div>
-        <% end %>
+<% if @shift.errors.any? %>
+  <div class="error-summary" role="alert">
+    <% @shift.errors.full_messages.each do |message| %>
+      <p><%= message %></p>
+    <% end %>
+  </div>
+<% end %>
 
-        <%= form_with model: [@business, @schedule_week, @shift] do |form| %>
-             <div>
-                <%= label_tag :date, "Date:" %>
-                <%= date_field_tag :date, nil, required: true %>
-            </div>
+<%= form_with model: [@business, @schedule_week, @shift], class: "form" do |form| %>
+  <div class="field">
+    <%= label_tag :date, "Date:" %>
+    <%= date_field_tag :date, nil, required: true %>
+  </div>
 
-            <div>
-                <%= label_tag :start_time, "Start Time:" %>
-                <%= time_field_tag :start_time, nil, required: true %>
-            </div>
+  <div class="field">
+    <%= label_tag :start_time, "Start Time:" %>
+    <%= time_field_tag :start_time, nil, required: true %>
+  </div>
 
-            <div>
-                <%= label_tag :end_time, "End Time:" %>
-                <%= time_field_tag :end_time, nil, required: true %>
-            </div>
+  <div class="field">
+    <%= label_tag :end_time, "End Time:" %>
+    <%= time_field_tag :end_time, nil, required: true %>
+  </div>
 
-            <div>
-                <%= form.label :membership_id, "Assign Employee:" %>
-                <%= form.collection_select :membership_id,
-                @memberships,
-                :id,
-                ->(membership) { membership.user.name },
-                { prompt: "Select an employee" },
-                {required: true} %>
-            </div>
+  <div class="field">
+    <%= form.label :membership_id, "Assign Employee:" %>
+    <%= form.collection_select :membership_id,
+          @memberships,
+          :id,
+          ->(membership) { membership.user.name },
+          { prompt: "Select an employee" },
+          { required: true } %>
+  </div>
 
-            <div>
-                <%= form.submit "Create Shift" %>
-            </div>
-
+  <%= form.submit "Create Shift" %>
 <% end %>
 
 <p>
-  <%= link_to "Back to Weekly Schedule",
-      business_schedule_week_path(@business, @schedule_week) %>
+  <%= link_to "Back to Weekly Schedule", business_schedule_week_path(@business, @schedule_week) %>
 </p>

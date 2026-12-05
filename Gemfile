@@ -72,6 +72,10 @@ group :development, :test do
   gem "rspec-rails"
   gem "cucumber-rails", require: false
   gem "database_cleaner-active_record", require: false
+  # Entity-relationship diagram of the models: run `bundle exec erd` [https://github.com/voormedia/rails-erd]
+  gem "rails-erd", require: false
+  # Lets rails-erd draw a PNG image too: `bundle exec erd --generator=graphviz` (needs Graphviz installed)
+  gem "ruby-graphviz", require: false
 end
 
 gem "rack", ">= 3.2.8"

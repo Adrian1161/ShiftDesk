@@ -1,0 +1,18 @@
+# Settings for rails-erd. Regenerate the diagram after changing models or migrations:
+#   bundle exec erd
+title: "ShiftDesk data model"
+filename: "docs/diagrams/erd"
+filetype: png
+attributes:
+  - foreign_keys
+  - content
+  - primary_keys
+inheritance: false
+indirect: true
+notation: crowsfoot
+orientation: horizontal
+sort: false
+polymorphism: false
+exclude: null
+only: null
+warn: false

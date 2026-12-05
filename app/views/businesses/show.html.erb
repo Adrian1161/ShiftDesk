@@ -1,21 +1,30 @@
+<% content_for :title, @business.name %>
+
 <h1><%= @business.name %></h1>
 
 <% owner = @business.memberships.exists?(user: current_user, role: "owner") %>
 
 <h2>Team</h2>
-<ul>
+<ul class="member-list">
   <% @business.memberships.includes(:user).each do |membership| %>
-    <li>
-      <%= membership.user.name %> (<%= membership.role %>)
+    <li class="member">
+      <p class="member-name"><%= membership.user.name %> (<%= membership.role %>)</p>
       <% if owner && membership.role != "owner" %>
-        <%= form_with model: [ @business, membership ] do |form| %>
-          <%= form.label :role, "Role for #{membership.user.name}" %>
-          <%= form.select :role, [ [ "Employee", "employee" ], [ "Manager", "manager" ] ] %>
-          <%= form.label :hourly_rate, "Hourly rate for #{membership.user.name}" %>
-          <%= form.number_field :hourly_rate, min: 0, step: 0.01, required: true %>
-          <%= form.submit "Save changes" %>
-        <% end %>
-        <%= button_to "Remove #{membership.user.name}", business_membership_path(@business, membership), method: :delete %>
+        <div class="member-actions">
+          <%= form_with model: [ @business, membership ], class: "inline-form" do |form| %>
+            <div class="field">
+              <%= form.label :role, "Role for #{membership.user.name}" %>
+              <%= form.select :role, [ [ "Employee", "employee" ], [ "Manager", "manager" ] ] %>
+            </div>
+            <div class="field">
+              <%= form.label :hourly_rate, "Hourly rate for #{membership.user.name}" %>
+              <%= form.number_field :hourly_rate, min: 0, step: 0.01, required: true %>
+            </div>
+            <%= form.submit "Save changes" %>
+          <% end %>
+          <%= button_to "Remove #{membership.user.name}", business_membership_path(@business, membership),
+                method: :delete, class: "button-danger" %>
+        </div>
       <% end %>
     </li>
   <% end %>

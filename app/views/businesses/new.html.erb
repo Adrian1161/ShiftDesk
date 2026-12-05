@@ -1,16 +1,35 @@
+<% content_for :title, "Register your business" %>
+
 <h1>Register your business</h1>
 
 <% if @business.errors.any? || @user&.errors&.any? %>
-  <div role="alert">
+  <div class="error-summary" role="alert">
     <%= (@business.errors.full_messages + (@user&.errors&.full_messages || [])).to_sentence %>
   </div>
 <% end %>
 
-<%= form_with url: businesses_path, scope: :business do |form| %>
-  <p><%= form.label :name, "Business name" %><br><%= form.text_field :name, required: true %></p>
-  <p><%= form.label :owner_name, "Your name" %><br><%= form.text_field :owner_name, required: true %></p>
-  <p><%= form.label :email %><br><%= form.email_field :email, required: true %></p>
-  <p><%= form.label :password %><br><%= form.password_field :password, required: true %></p>
-  <p><%= form.label :password_confirmation %><br><%= form.password_field :password_confirmation, required: true %></p>
+<%= form_with url: businesses_path, scope: :business, class: "form" do |form| %>
+  <div class="field">
+    <%= form.label :name, "Business name" %>
+    <%= form.text_field :name, required: true, autocomplete: "organization" %>
+  </div>
+  <div class="field">
+    <%= form.label :owner_name, "Your name" %>
+    <%= form.text_field :owner_name, required: true, autocomplete: "name" %>
+  </div>
+  <div class="field">
+    <%= form.label :email %>
+    <%= form.email_field :email, required: true, autocomplete: "email" %>
+  </div>
+  <div class="field">
+    <%= form.label :password %>
+    <%= form.password_field :password, required: true, autocomplete: "new-password" %>
+  </div>
+  <div class="field">
+    <%= form.label :password_confirmation %>
+    <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
+  </div>
   <%= form.submit "Create business" %>
 <% end %>
+
+<p>Already have an account? <%= link_to "Sign in", new_session_path %>.</p>

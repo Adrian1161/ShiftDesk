@@ -1,0 +1,82 @@
+erDiagram
+	direction TB
+	Availability {
+		integer id PK
+		integer membership_id FK
+		integer day_of_week
+		time start_time
+		time end_time
+	}
+	Business {
+		integer id PK
+		string name
+	}
+	Employee {
+		integer id PK
+		string name
+		integer business_id FK
+	}
+	Invitation {
+		integer id PK
+		integer business_id FK
+		integer invited_by_id FK
+		string email
+		datetime accepted_at
+	}
+	Membership {
+		integer id PK
+		integer user_id FK
+		integer business_id FK
+		string role
+		decimal hourly_rate
+	}
+	ScheduleWeek {
+		integer id PK
+		integer business_id FK
+		date week_start
+		string status
+		datetime published_at
+	}
+	Shift {
+		integer id PK
+		integer schedule_week_id FK
+		integer membership_id FK
+		datetime starts_at
+		datetime ends_at
+		text notes
+	}
+	SwapRequest {
+		integer id PK
+		integer shift_id FK
+		integer requester_id FK
+		integer taker_id FK
+		string status
+	}
+	TimeOffRequest {
+		integer id PK
+		integer membership_id FK
+		date start_date
+		date end_date
+		string status
+		integer reviewed_by_id FK
+		datetime reviewed_at
+	}
+	User {
+		integer id PK
+		string name
+		string email
+		string password_digest
+	}
+	Membership ||--}o Availability : ""
+	Business ||--}o Membership : ""
+	Business o|..}o User : ""
+	Business ||--}o Invitation : ""
+	Business ||--}o Employee : ""
+	Business ||--}o ScheduleWeek : ""
+	User ||--}o Invitation : ""
+	User ||--}o Membership : ""
+	Membership ||--}o TimeOffRequest : ""
+	Membership o|--}o Shift : ""
+	Membership ||--}o SwapRequest : ""
+	ScheduleWeek ||--}o Shift : ""
+	Shift ||--}o SwapRequest : ""

@@ -30,10 +30,13 @@ Feature: Shared layout and navigation
     When I follow "Weekly labor summary" in the navigation bar
     Then the page heading should be "Weekly labor summary"
 
-  Scenario: Manager reaches swap approvals from the navigation bar
+  Scenario: Manager reaches the review pages from the navigation bar
     Given I am signed in as "Morgan Manager"
     When I follow "Pending swap approvals" in the navigation bar
     Then the page heading should be "Pending Swap Approvals"
+    And I should see "No swaps are waiting for approval."
+    When I follow "Time-off requests" in the navigation bar
+    Then the page heading should be "Time-Off Requests"
 
   Scenario: Signing out is confirmed
     Given I am signed in as "Sam Employee"

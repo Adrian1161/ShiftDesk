@@ -3,18 +3,16 @@
 <h1>Schedules for <%= @business.name %></h1>
 
 <% if @schedule_weeks.any? %>
-  <ul>
+  <ul class="card-list">
     <% @schedule_weeks.each do |schedule_week| %>
       <li>
         <%= link_to schedule_week, [ @business, schedule_week ] %>
         <% if @membership.manages_schedule? %>
-          (<%= schedule_week.status.humanize %>)
+          <span class="status status-<%= schedule_week.status %>"><%= schedule_week.status.humanize %></span>
         <% end %>
       </li>
     <% end %>
   </ul>
 <% else %>
-  <p>No schedules have been published yet.</p>
+  <p class="empty-state">No schedules have been published yet.</p>
 <% end %>
-
-<p><%= link_to "Back to #{@business.name}", @business %></p>

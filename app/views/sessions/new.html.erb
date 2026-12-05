@@ -1,7 +1,17 @@
+<% content_for :title, "Sign in" %>
+
 <h1>Sign in</h1>
 
-<%= form_with url: session_path do |form| %>
-  <p><%= form.label :email %><br><%= form.email_field :email, required: true %></p>
-  <p><%= form.label :password %><br><%= form.password_field :password, required: true %></p>
+<%= form_with url: session_path, class: "form" do |form| %>
+  <div class="field">
+    <%= form.label :email %>
+    <%= form.email_field :email, required: true, autocomplete: "email" %>
+  </div>
+  <div class="field">
+    <%= form.label :password %>
+    <%= form.password_field :password, required: true, autocomplete: "current-password" %>
+  </div>
   <%= form.submit "Sign in" %>
 <% end %>
+
+<p>New to ShiftDesk? <%= link_to "Register your business", new_business_path %>.</p>

@@ -131,6 +131,20 @@ RSpec.describe "TimeOffRequests", type: :request do
         expect(response).to have_http_status(:success)
         expect(response.body).to include("Approved")
       end
+
+      it "shows approve and deny buttons only to managers" do
+        sign_in_as(employee_user)
+        get time_off_requests_path
+        employee_page = Nokogiri::HTML(response.body)
+
+        sign_in_as(manager_user)
+        get time_off_requests_path
+        manager_page = Nokogiri::HTML(response.body)
+
+        expect(employee_page.css("main button").map(&:text)).not_to include("Approve", "Deny")
+        expect(employee_page.at_css("main table").text).to include("Waiting for a manager")
+        expect(manager_page.css("main button").map(&:text)).to include("Approve", "Deny")
+      end
     end
 
     describe "PATCH /time_off_requests/:id/approve" do
