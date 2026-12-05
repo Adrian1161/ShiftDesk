@@ -14,20 +14,16 @@ class SwapApprovalsController < ApplicationController
     swap_request = SwapRequest.for_business(@business).find(params[:id])
 
     if swap_request.accepted? && swap_request.taker.present?
-      ActiveRecord::Base.transaction do
-        swap_request.update!(status: :approved)
-        swap_request.shift.update!(membership: swap_request.taker)
-      end
-
-      redirect_to business_swap_approvals_path(@business),
-                  notice: "Swap request approved successfully."
+      swap_request.approve!(@membership)
+      redirect_to business_swap_approvals_path(@business), notice: "Swap request approved successfully."
     else
-      redirect_to business_swap_approvals_path(@business),
-                  alert: "This swap request is no longer awaiting approval."
+      redirect_to business_swap_approvals_path(@business), alert: "This swap request is no longer awaiting approval."
     end
-  rescue ActiveRecord::RecordInvalid
-    redirect_to business_swap_approvals_path(@business),
-                alert: "Unable to approve this swap request."
+  rescue ActiveRecord::RecordInvalid => e
+    error_message = swap_request.errors[:base].presence&.to_sentence || "Unable to approve this swap request."
+    redirect_to business_swap_approvals_path(@business), alert: error_message
+  rescue ArgumentError => e
+    redirect_to business_swap_approvals_path(@business), alert: e.message
   end
 
   def reject
@@ -35,17 +31,46 @@ class SwapApprovalsController < ApplicationController
 
     if swap_request.accepted? && swap_request.taker.present?
       swap_request.update!(status: :rejected)
-
-      redirect_to business_swap_approvals_path(@business),
-                  notice: "Swap request rejected successfully."
+      redirect_to business_swap_approvals_path(@business), notice: "Swap request rejected successfully."
     else
-      redirect_to business_swap_approvals_path(@business),
-                  alert: "This swap request is no longer awaiting approval."
+      redirect_to business_swap_approvals_path(@business), alert: "This swap request is no longer awaiting approval."
     end
   rescue ActiveRecord::RecordInvalid
-    redirect_to business_swap_approvals_path(@business),
-                alert: "Unable to reject this swap request."
+    redirect_to business_swap_approvals_path(@business), alert: "Unable to reject this swap request."
   end
+
+    #     ActiveRecord::Base.transaction do
+    #       swap_request.update!(status: :approved)
+    #       swap_request.shift.update!(membership: swap_request.taker)
+    #     end
+
+    #     redirect_to business_swap_approvals_path(@business),
+    #                 notice: "Swap request approved successfully."
+    #   else
+    #     redirect_to business_swap_approvals_path(@business),
+    #                 alert: "This swap request is no longer awaiting approval."
+    #   end
+    # rescue ActiveRecord::RecordInvalid
+    #   redirect_to business_swap_approvals_path(@business),
+    #               alert: "Unable to approve this swap request."
+    # end
+
+    # def reject
+    #   swap_request = SwapRequest.for_business(@business).find(params[:id])
+
+    #   if swap_request.accepted? && swap_request.taker.present?
+    #     swap_request.update!(status: :rejected)
+
+    #     redirect_to business_swap_approvals_path(@business),
+    #                 notice: "Swap request rejected successfully."
+    #   else
+    #     redirect_to business_swap_approvals_path(@business),
+    #                 alert: "This swap request is no longer awaiting approval."
+    #   end
+    # rescue ActiveRecord::RecordInvalid
+    #   redirect_to business_swap_approvals_path(@business),
+    #               alert: "Unable to reject this swap request."
+    # end
 
     private
 
