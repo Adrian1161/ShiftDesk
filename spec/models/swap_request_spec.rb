@@ -130,4 +130,113 @@ RSpec.describe SwapRequest, type: :model do
       expect(SwapRequest.for_business(business)).to eq([ swap_request ])
     end
   end
+
+  describe "#approve!" do
+    let(:manager_user) do
+      user = User.create!(
+        name: "Adam Manager",
+        email: "Adam@managersrus.com",
+        password: "password123"
+      )
+    end
+
+    let(:manager_membership) do
+      Membership.create!(user: manager_user, business: business, role: "manager")
+    end
+
+    let(:other_business) { Business.create!(name: "Other Business") }
+
+    let(:other_manager_user) do
+      user = User.create!(
+        name: "Jean-Luc Picard",
+        email: "jeanluc@picard.com",
+        password: "password123"
+      )
+    end
+
+    let(:other_manager_membership) do
+      Membership.create!(user: other_manager_user, business: other_business, role: "manager")
+    end
+
+    let(:pending_swap) do
+      SwapRequest.create!(shift: shift, requester: sam).tap { |sr| sr.accept_by(casey) }
+    end
+
+    it "approves accepted swap and reassigns the shift when a manager approves" do
+      pending_swap.approve!(manager_user)
+
+      expect(pending_swap.reload).to be_approved
+      expect(shift.reload.membership).to eq(casey)
+    end
+
+    it "approves swap when coworker no overlapping or back to back shifts" do
+      week.shifts.create!(
+        membership: casey,
+        starts_at: Time.zone.parse("2026-11-05 17:00"),
+        ends_at: Time.zone.parse("2026-11-05 21:00")
+      )
+
+      expect { pending_swap.approve!(manager_user) }.not_to raise_error
+      expect(pending_swap.reload).to be_approved
+      expect(shift.reload.membership).to eq(casey)
+    end
+
+    it "blocks approval and lists conflicting shifts when swap creates overlapping shifts" do
+      week.shifts.create!(
+        membership: casey,
+        starts_at: Time.zone.parse("2026-11-05 13:00"),
+        ends_at: Time.zone.parse("2026-11-05 19:00")
+      )
+
+      expect { pending_swap.approve!(manager_user) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(pending_swap.reload).to be_accepted
+      expect(pending_swap.taker).to eq(casey)
+      expect(shift.reload.membership).to eq(sam)
+      expect(pending_swap.errors[:base].join(" ")).to include("2026-11-05 13:00 - 2026-11-05 19:00")
+    end
+
+    it "lists all conflicting shifts when multiple shifts overlap swapped shift" do
+      first = week.shifts.create!(
+        membership: casey,
+        starts_at: Time.zone.parse("2026-11-05 08:00"),
+        ends_at: Time.zone.parse("2026-11-05 11:00")
+      )
+      second = week.shifts.create!(
+        membership: casey,
+        starts_at: Time.zone.parse("2026-11-05 14:00"),
+        ends_at: Time.zone.parse("2026-11-05 18:00")
+      )
+
+      expect { pending_swap.approve!(manager_user) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(pending_swap.reload).to be_accepted
+      expect(shift.reload.membership).to eq(sam)
+
+      error_text = pending_swap.errors[:base].join(" ")
+      expect(error_text).to include(first.starts_at.strftime("%Y-%m-%d %H:%M"))
+      expect(error_text).to include(second.starts_at.strftime("%Y-%m-%d %H:%M"))
+    end
+
+    it "prevents non-manager from approving a swap" do
+      expect { pending_swap.approve!(casey) }.to raise_error(ArgumentError)
+      expect(pending_swap.reload).to be_accepted
+      expect(pending_swap.taker).to eq(casey)
+      expect(shift.reload.membership).to eq(sam)
+    end
+
+    it "prevents manager from other business from approving a swap" do
+      expect { pending_swap.approve!(other_manager_user) }.to raise_error(ArgumentError)
+      expect(pending_swap.reload).to be_accepted
+      expect(pending_swap.taker).to eq(casey)
+      expect(shift.reload.membership).to eq(sam)
+    end
+
+    it "prevents approving swap that is not waiting for approval" do
+      offered_swap = SwapRequest.create!(shift: shift, requester: sam)
+
+      expect { offered_swap.approve!(manager_user) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(offered_swap.reload).to be_offered
+      expect(offered_swap.errors[:base]).to include("This swap request is not awaiting approval.")
+      expect(shift.reload.membership).to eq(sam)
+    end
+  end
 end
