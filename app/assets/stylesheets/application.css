@@ -9,36 +9,84 @@
  * Consider organizing styles into separate files for maintainability.
  */
 
-/* Shared layout (Story 14). Colour pairs meet WCAG AA: 4.5:1 for text, 3:1 for focus outlines. */
+/*
+ * ShiftDesk styles (Story 14 shared layout).
+ * Every text colour pair below meets WCAG AA (4.5:1 or more); focus outlines and
+ * field borders meet 3:1. Status is always shown as words, never by colour alone.
+ */
 :root {
-  --text: #1a1a1a;         /* 17.4:1 on white */
-  --muted: #4a4a4a;        /* 8.9:1 on white */
-  --link: #0b5cad;         /* 6.7:1 on white */
-  --nav-bg: #1f3a5f;       /* white text 11.5:1 */
+  --text: #1a1a1a;          /* 17.4:1 on white, 16:1 on --page-bg */
+  --muted: #4a4a4a;         /* 8.9:1 on white, 8.2:1 on --page-bg */
+  --link: #0b5cad;          /* 6.7:1 on white */
+  --link-dark: #084a8c;     /* hover; white text 8.9:1 */
+  --nav-bg: #1f3a5f;        /* white text 11.5:1 */
   --focus-light: #0b5cad;
-  --focus-dark: #ffd166;   /* 8:1 on --nav-bg */
+  --focus-dark: #ffd166;    /* 8:1 on --nav-bg */
+  --page-bg: #f4f6f9;
+  --card-bg: #fff;
+  --border: #d0d6de;
+  --field-border: #767676;  /* 4.5:1 on white, so field edges are visible */
+  --table-head: #eef2f7;
   --notice-bg: #e8f5ec;
   --notice-border: #1d7a3e;
+  --notice-text: #1d5c33;   /* 7.4:1 on --notice-bg */
   --alert-bg: #fdecea;
   --alert-border: #b3261e;
-  --border: #c4c4c4;
+  --alert-text: #8c1d17;    /* 7.6:1 on --alert-bg */
+  --danger: #b3261e;        /* white text 6.5:1 */
+  --danger-dark: #8c1d17;
+  --warn-bg: #fff4d6;
+  --warn-border: #b38600;
+  --warn-text: #6b4e00;     /* 7:1 on --warn-bg */
+  --radius: 6px;
 }
+
+/* ---------- Base ---------- */
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
   color: var(--text);
-  background: #fff;
+  background: var(--page-bg);
 }
 
 a {
   color: var(--link);
 }
 
+a:hover {
+  color: var(--link-dark);
+}
+
 :focus-visible {
   outline: 3px solid var(--focus-light);
   outline-offset: 2px;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+/* Hides text visually but keeps it for screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Hidden until a keyboard user tabs to it. */
@@ -49,6 +97,7 @@ a {
   padding: 0.5rem 1rem;
   background: #fff;
   color: var(--link);
+  border-radius: var(--radius);
   z-index: 10;
 }
 
@@ -56,14 +105,22 @@ a {
   top: 0.5rem;
 }
 
+/* ---------- Header and navigation ---------- */
+
+/* Two rows: the app name and account on top, the page links below. */
 .site-header {
+  padding: 0 max(1rem, calc((100% - 64rem) / 2));
+  background: var(--nav-bg);
+  color: #fff;
+}
+
+.site-header-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem 1.5rem;
-  padding: 0.75rem 1rem;
-  background: var(--nav-bg);
-  color: #fff;
+  padding: 0.75rem 0;
 }
 
 .site-header a {
@@ -76,63 +133,106 @@ a {
 
 .site-name {
   font-weight: 700;
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   text-decoration: none;
 }
 
 .site-nav {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  border-top: 1px solid rgb(255 255 255 / 20%);
 }
 
 .site-nav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  gap: 0.25rem 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Nav links are underlined on hover or focus; the current page keeps a thick bar, not just a colour. */
 .site-nav a {
   display: inline-block;
-  padding: 0.25rem 0;
+  padding: 0.6rem 0 0.45rem;
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
 }
 
-/* The current page is marked by more than colour: bold and underlined. */
+.site-nav a:hover,
+.site-nav a:focus-visible {
+  text-decoration: underline;
+}
+
 .site-nav a[aria-current="page"] {
   font-weight: 700;
-  text-decoration-thickness: 3px;
+  border-bottom-color: var(--focus-dark);
 }
 
-.site-nav-account {
+.site-account {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
 }
 
-.site-nav-account form {
+.site-account form {
   margin: 0;
 }
 
+.site-header button {
+  border-color: #fff;
+  background: transparent;
+}
+
+.site-header button:hover {
+  background: rgb(255 255 255 / 15%);
+}
+
+/* ---------- Page body ---------- */
+
 main {
-  max-width: 60rem;
+  flex: 1;
+  width: 100%;
+  max-width: 64rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 1.5rem 1rem;
+  box-sizing: border-box;
 }
 
 main:focus {
   outline: none;
 }
 
-.flash {
+/* The white card that holds each page's content. Wide tables scroll inside it on small screens. */
+.page {
+  padding: 1.75rem 2rem;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+  overflow-x: auto;
+}
+
+.site-footer {
+  padding: 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* ---------- Messages ---------- */
+
+.flash,
+.error-summary,
+.notice-box {
   margin: 0 0 1rem;
   padding: 0.75rem 1rem;
   border-left: 5px solid;
+  border-radius: var(--radius);
 }
 
 .flash-notice {
@@ -140,25 +240,145 @@ main:focus {
   border-color: var(--notice-border);
 }
 
-.flash-alert {
+.flash-alert,
+.error-summary {
   background: var(--alert-bg);
   border-color: var(--alert-border);
 }
 
+.error-summary p,
+.error-summary ul {
+  margin: 0.25rem 0;
+}
+
+.notice-box {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+}
+
+.empty-state {
+  padding: 1.25rem;
+  background: var(--page-bg);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Status badges always contain the status word. */
+.status {
+  display: inline-block;
+  padding: 0.05rem 0.6rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status-draft,
+.status-pending {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+}
+
+.status-published,
+.status-approved {
+  background: var(--notice-bg);
+  border-color: var(--notice-border);
+  color: var(--notice-text);
+}
+
+.status-denied,
+.status-rejected {
+  background: var(--alert-bg);
+  border-color: var(--alert-border);
+  color: var(--alert-text);
+}
+
+/* ---------- Buttons ---------- */
+
 button,
-input[type="submit"] {
-  padding: 0.4rem 0.9rem;
+input[type="submit"],
+.button-link {
+  display: inline-block;
+  min-height: 2.5rem;
+  padding: 0.45rem 1rem;
   border: 1px solid var(--link);
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--link);
   color: #fff;
   font: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
   cursor: pointer;
+  box-sizing: border-box;
 }
 
-.site-header button {
-  border-color: #fff;
-  background: transparent;
+button:hover,
+input[type="submit"]:hover,
+.button-link:hover {
+  background: var(--link-dark);
+  border-color: var(--link-dark);
+  color: #fff;
+}
+
+.button-secondary {
+  background: #fff;
+  color: var(--link);
+}
+
+.button-secondary:hover {
+  background: var(--table-head);
+  color: var(--link-dark);
+}
+
+.button-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.button-danger:hover {
+  background: var(--danger-dark);
+  border-color: var(--danger-dark);
+}
+
+/* Rails button_to wraps each button in its own form. */
+form.button_to {
+  display: inline-block;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+}
+
+td.actions {
+  display: table-cell;
+}
+
+td.actions > * {
+  margin: 0.15rem 0.5rem 0.15rem 0;
+}
+
+/* ---------- Forms ---------- */
+
+.form {
+  max-width: 28rem;
+}
+
+.field {
+  margin: 0 0 1rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.3rem;
 }
 
 label {
@@ -168,15 +388,41 @@ label {
 input,
 select,
 textarea {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--text);
   font: inherit;
-  padding: 0.3rem;
-  border: 1px solid #767676; /* 4.5:1 on white, so field edges are visible */
+  box-sizing: border-box;
 }
+
+.form input:not([type="submit"]),
+.form select,
+.form textarea {
+  width: 100%;
+}
+
+/* Fields side by side, wrapping on narrow screens. */
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.inline-form .field {
+  margin: 0;
+}
+
+/* ---------- Tables ---------- */
 
 table {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 caption {
@@ -188,10 +434,92 @@ caption {
 th,
 td {
   text-align: left;
-  padding: 0.5rem;
+  vertical-align: middle;
+  padding: 0.6rem 0.75rem;
   border-bottom: 1px solid var(--border);
+}
+
+thead th {
+  background: var(--table-head);
+  font-weight: 600;
+}
+
+tfoot th,
+tfoot td {
+  font-weight: 700;
+  border-top: 2px solid var(--text);
 }
 
 td form {
   margin: 0;
+}
+
+/* ---------- Lists ---------- */
+
+.card-list,
+.member-list {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.card-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.card-list a {
+  font-weight: 600;
+}
+
+.member {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.member-name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.member-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.member-actions .inline-form {
+  margin: 0;
+}
+
+/* ---------- Schedule days ---------- */
+
+.day h2 {
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--table-head);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 40rem) {
+  main {
+    padding: 1rem 0.5rem;
+  }
+
+  .page {
+    padding: 1.25rem 1rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
 }

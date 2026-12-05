@@ -19,6 +19,8 @@ module NavigationHelper
       { label: "Schedules", path: business_schedule_weeks_path(business), roles: EVERYONE },
       { label: "Pending swap approvals", path: business_swap_approvals_path(business), roles: SCHEDULERS },
       { label: "Request time off", path: new_time_off_request_path, roles: STAFF },
+      # Employees see their own requests here; managers also review their team's.
+      { label: "Time-off requests", path: time_off_requests_path, roles: STAFF },
       { label: "Invite an employee", path: new_business_invitation_path(business), roles: %w[owner] },
       { label: "Weekly labor summary", path: business_labor_summary_path(business), roles: %w[owner] }
     ].select { |link| link[:roles].include?(membership.role) }.map { |link| link.values_at(:label, :path) }

@@ -3,20 +3,22 @@
 <h1><%= @schedule_week %></h1>
 
 <% if @schedule_week.published? %>
-  <p>Published <%= @schedule_week.published_at.strftime("%b %-d, %Y at %-I:%M %p") %></p>
+  <p><span class="status status-published">Published</span>
+    <%= @schedule_week.published_at.strftime("%b %-d, %Y at %-I:%M %p") %></p>
 <% else %>
-  <p>Draft: employees cannot see this schedule yet.</p>
+  <p class="notice-box">Draft: employees cannot see this schedule yet.</p>
   <% if @membership.manages_schedule? %>
-    <%= button_to "Publish schedule", publish_business_schedule_week_path(@business, @schedule_week), method: :patch %>
-
-    <%= link_to "Create Shift",
-      new_business_schedule_week_shift_path(@business, @schedule_week) %>
+    <div class="actions">
+      <%= link_to "Create Shift", new_business_schedule_week_shift_path(@business, @schedule_week),
+            class: "button-link button-secondary" %>
+      <%= button_to "Publish schedule", publish_business_schedule_week_path(@business, @schedule_week), method: :patch %>
+    </div>
   <% end %>
 <% end %>
 
 <% @schedule_week.days.each do |day| %>
   <% shifts = @shifts_by_day.fetch(day, []) %>
-  <section aria-labelledby="day-<%= day.iso8601 %>">
+  <section class="day" aria-labelledby="day-<%= day.iso8601 %>">
     <h2 id="day-<%= day.iso8601 %>"><%= day.strftime("%A, %b %-d") %></h2>
 
     <% if shifts.any? %>
@@ -34,19 +36,20 @@
         </thead>
         <tbody>
           <% shifts.each do |shift| %>
+            <% shift_name = "#{shift.membership&.user&.name || 'unassigned'} #{shift.starts_at.strftime('%-I:%M %p')} shift" %>
             <tr>
               <td><%= shift.starts_at.strftime("%-I:%M %p") %> – <%= shift.ends_at.strftime("%-I:%M %p") %></td>
               <td><%= shift.membership ? shift.membership.user.name : "Unassigned" %></td>
               <td><%= shift.notes %></td>
 
               <% if @membership.manages_schedule? %>
-                <td>
-                  <%= link_to "Edit",
-                    edit_business_schedule_week_shift_path(@business, @schedule_week, shift) %>
-               <%= button_to "Delete",
-                business_schedule_week_shift_path(@business, @schedule_week, shift),
-                method: :delete,
-                form: { data: { turbo_confirm: "Are you sure you want to delete this shift?" } } %>
+                <td class="actions">
+                  <%= link_to "Edit", edit_business_schedule_week_shift_path(@business, @schedule_week, shift),
+                        aria: { label: "Edit #{shift_name}" } %>
+                  <%= button_to "Delete", business_schedule_week_shift_path(@business, @schedule_week, shift),
+                        method: :delete, class: "button-danger",
+                        aria: { label: "Delete #{shift_name}" },
+                        form: { data: { turbo_confirm: "Are you sure you want to delete this shift?" } } %>
                 </td>
               <% end %>
             </tr>
@@ -54,7 +57,7 @@
         </tbody>
       </table>
     <% else %>
-      <p>No shifts scheduled.</p>
+      <p class="empty-state">No shifts scheduled.</p>
     <% end %>
   </section>
 <% end %>
