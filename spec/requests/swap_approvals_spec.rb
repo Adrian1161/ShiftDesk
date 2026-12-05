@@ -97,4 +97,50 @@ RSpec.describe "Swap approvals", type: :request do
         expect(response).to redirect_to(business_swap_approvals_path(business))
         expect(flash[:alert]).to eq("This swap request is no longer awaiting approval.")
     end
+
+    it "shows overlapping shift details on pending approvals page when coworker has a conflict" do
+        week.shifts.create!(
+            membership: jeff,
+            starts_at: Time.zone.parse("2030-11-09 13:00"),
+            ends_at: Time.zone.parse("2030-11-09 19:00")
+        )
+        swap_request
+        sign_in(manager)
+
+        get business_swap_approvals_path(business)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("2030-11-09 13:00 - 2030-11-09 19:00")
+    end
+
+    it "blocks approval with a clear error and leaves the swap unchanged when approving gives the coworker overlapping shifts" do
+        week.shifts.create!(
+            membership: jeff,
+            starts_at: Time.zone.parse("2030-11-09 13:00"),
+            ends_at: Time.zone.parse("2030-11-09 19:00")
+        )
+        swap_request
+        sign_in(manager)
+
+        patch approve_business_swap_approval_path(business, swap_request)
+
+        expect(response).to redirect_to(business_swap_approvals_path(business))
+        expect(swap_request.reload).to be_accepted
+        expect(swap_request.taker).to eq(jeff)
+        expect(shift.reload.membership).to eq(tom)
+        expect(flash[:alert]).to include("2030-11-09 13:00 - 2030-11-09 19:00")
+    end
+
+    it "blocks approval and leaves the swap unchanged when someone without manager rights tries to approve" do
+        swap_request
+        sign_in(jeff)
+
+        patch approve_business_swap_approval_path(business, swap_request)
+
+        expect(response).to redirect_to(root_path)
+        expect(swap_request.reload).to be_accepted
+        expect(swap_request.taker).to eq(jeff)
+        expect(shift.reload.membership).to eq(tom)
+        expect(flash[:alert]).to eq("You are not authorized to access this page")
+    end
 end

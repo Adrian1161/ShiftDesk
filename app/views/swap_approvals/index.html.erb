@@ -1,6 +1,16 @@
 <h1>Pending Swap Approvals</h1>
 
+<% if flash[:alert].present? %>
+    <p role="alert"><%= flash[:alert] %></p>
+<% end %>
+
+<% if flash[:notice].present? %>
+    <p role="status"><%= flash[:notice] %></p>
+<% end %>
+
 <% @pending_approvals.each do |swap_request| %>
+    <% conflicts = swap_request.overlapping_shifts %>
+
     <p>
         Offered by: <%= swap_request.requester.user.name %>
     </p>
@@ -17,9 +27,14 @@
         End Time: <%= swap_request.shift.ends_at.strftime("%B %d, %Y at %I:%M %p") %>
     </p>
 
+    <% if conflicts.any? %>
+        <p role="alert">
+            Overlapping shifts for <%= swap_request.taker.user.name %>:
+            <%= conflicts.map { |c| "#{c.starts_at.strftime('%Y-%m-%d %H:%M')} - #{c.ends_at.strftime('%Y-%m-%d %H:%M')}" }.join(", ") %>
+        </p>
+    <% end %>
+
     <%= button_to "Approve", approve_business_swap_approval_path(@business, swap_request), method: :patch %>
 
     <%= button_to "Deny", reject_business_swap_approval_path(@business, swap_request), method: :patch %>
-    
-    
 <% end %>
