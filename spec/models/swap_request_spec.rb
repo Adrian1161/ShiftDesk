@@ -163,7 +163,7 @@ RSpec.describe SwapRequest, type: :model do
     end
 
     it "approves accepted swap and reassigns the shift when a manager approves" do
-      pending_swap.approve!(manager_user)
+      pending_swap.approve!(manager_membership)
 
       expect(pending_swap.reload).to be_approved
       expect(shift.reload.membership).to eq(casey)
@@ -176,7 +176,7 @@ RSpec.describe SwapRequest, type: :model do
         ends_at: Time.zone.parse("2026-11-05 21:00")
       )
 
-      expect { pending_swap.approve!(manager_user) }.not_to raise_error
+      expect { pending_swap.approve!(manager_membership) }.not_to raise_error
       expect(pending_swap.reload).to be_approved
       expect(shift.reload.membership).to eq(casey)
     end
@@ -188,7 +188,7 @@ RSpec.describe SwapRequest, type: :model do
         ends_at: Time.zone.parse("2026-11-05 19:00")
       )
 
-      expect { pending_swap.approve!(manager_user) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect { pending_swap.approve!(manager_membership) }.to raise_error(ActiveRecord::RecordInvalid)
       expect(pending_swap.reload).to be_accepted
       expect(pending_swap.taker).to eq(casey)
       expect(shift.reload.membership).to eq(sam)
@@ -207,7 +207,7 @@ RSpec.describe SwapRequest, type: :model do
         ends_at: Time.zone.parse("2026-11-05 18:00")
       )
 
-      expect { pending_swap.approve!(manager_user) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect { pending_swap.approve!(manager_membership) }.to raise_error(ActiveRecord::RecordInvalid)
       expect(pending_swap.reload).to be_accepted
       expect(shift.reload.membership).to eq(sam)
 
@@ -224,7 +224,7 @@ RSpec.describe SwapRequest, type: :model do
     end
 
     it "prevents manager from other business from approving a swap" do
-      expect { pending_swap.approve!(other_manager_user) }.to raise_error(ArgumentError)
+      expect { pending_swap.approve!(other_manager_membership) }.to raise_error(ArgumentError)
       expect(pending_swap.reload).to be_accepted
       expect(pending_swap.taker).to eq(casey)
       expect(shift.reload.membership).to eq(sam)
@@ -233,7 +233,7 @@ RSpec.describe SwapRequest, type: :model do
     it "prevents approving swap that is not waiting for approval" do
       offered_swap = SwapRequest.create!(shift: shift, requester: sam)
 
-      expect { offered_swap.approve!(manager_user) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect { offered_swap.approve!(manager_membership) }.to raise_error(ActiveRecord::RecordInvalid)
       expect(offered_swap.reload).to be_offered
       expect(offered_swap.errors[:base]).to include("This swap request is not awaiting approval.")
       expect(shift.reload.membership).to eq(sam)
