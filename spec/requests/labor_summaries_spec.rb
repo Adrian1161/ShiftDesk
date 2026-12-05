@@ -60,4 +60,90 @@ RSpec.describe "Weekly labor summary", type: :request do
     get business_labor_summary_path(other_business), params: { week_start: "2026-11-02" }
     expect(response).to have_http_status(:not_found)
   end
+
+  it "denies managers and does not display hours or costs" do
+    week.shifts.create!(membership: sam, starts_at: Time.zone.local(2026, 11, 3, 9), ends_at: Time.zone.local(2026, 11, 3, 17))
+    week.publish
+    manager = member("manager", "Adam Manager", rate: 25)
+    sign_in(manager)
+
+    get business_labor_summary_path(business), params: { week_start: "2026-11-02" }
+
+    expect(response).to have_http_status(:forbidden)
+    expect(response.body).not_to include("8.00", "$160.00")
+  end
+
+  it "does not display hours or costs when denying an employee" do
+    week.shifts.create!(membership: sam, starts_at: Time.zone.local(2026, 11, 3, 9), ends_at: Time.zone.local(2026, 11, 3, 17))
+    week.publish
+    sign_in(sam)
+
+    get business_labor_summary_path(business), params: { week_start: "2026-11-02" }
+
+    expect(response).to have_http_status(:forbidden)
+    expect(response.body).not_to include("8.00", "$160.00")
+  end
+
+  it "shows a clear message instead of zeros or blanks when no schedule exists for week" do
+    sign_in(owner)
+    member("employee", "Sam Employee", rate: 20)
+    member("employee", "Pat Employee", rate: 15)
+
+    get business_labor_summary_path(business), params: { week_start: "2026-11-09" }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("No published schedule for this week")
+    expect(response.body).not_to include("0.00", "$0.00")
+  end
+
+  it "redirects with an alert when week_start is invalid" do
+    sign_in(owner)
+
+    get business_labor_summary_path(business), params: { week_start: "not-a-date" }
+
+    expect(response).to have_http_status(:redirect)
+    expect(flash[:alert]).to eq("Choose a valid week.")
+  end
+
+  it "redirects unauthenticated visitors away from the labor summary page" do
+    get business_labor_summary_path(business), params: { week_start: "2026-11-02" }
+
+    expect(response).to have_http_status(:redirect)
+  end
+
+  it "does not render a labor table when no schedule is published" do
+    sign_in(owner)
+
+    get business_labor_summary_path(business), params: { week_start: "2026-11-09" }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include("<table")
+  end
+
+  it "defaults to latest published week when week_start is omitted" do
+    earlier_week = business.schedule_weeks.create!(week_start: Date.new(2026, 11, 2))
+    earlier_week.shifts.create!(membership: sam, starts_at: Time.zone.local(2026, 11, 3, 9), ends_at: Time.zone.local(2026, 11, 3, 17))
+    earlier_week.publish
+
+    latest_week = business.schedule_weeks.create!(week_start: Date.new(2026, 11, 16))
+    latest_week.shifts.create!(membership: pat, starts_at: Time.zone.local(2026, 11, 17, 10), ends_at: Time.zone.local(2026, 11, 17, 15))
+    latest_week.publish
+
+    sign_in(owner)
+    get business_labor_summary_path(business)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Pat Employee", "5.00", "$75.00")
+    expect(response.body).not_to include("8.00", "$160.00")
+  end
+
+  it "falls back to current week when week_start is omitted and no published week exists" do
+    business.schedule_weeks.create!(week_start: Date.new(2026, 11, 2))
+    sign_in(owner)
+
+    get business_labor_summary_path(business)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("No published schedule for this week.")
+  end
 end
