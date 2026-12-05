@@ -1,5 +1,10 @@
 Rails.application.routes.draw do
-  resources :time_off_requests, only: [ :new, :create ]
+  resources :time_off_requests, only: [ :index, :new, :create ] do
+    member do
+      patch :approve
+      patch :deny
+    end
+  end
   root "businesses#new"
 
   resources :businesses, only: [ :new, :create, :show ] do
@@ -19,6 +24,13 @@ Rails.application.routes.draw do
 
     resources :swap_requests, only: [ :index, :create ] do
       patch :accept, on: :member
+    end
+
+    resources :time_off_requests, only: [ :index, :new, :create ] do
+      member do
+        patch :approve
+        patch :deny
+      end
     end
   end
 

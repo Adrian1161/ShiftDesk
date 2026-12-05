@@ -1,0 +1,48 @@
+<h1>Time-Off Requests</h1>
+
+<% if @conflicting_request&.errors&.any? %>
+    <div role="alert">
+        <p>Could not approve time-off request for <%= @conflicting_request.membership.user.name %></p>
+        <ul>
+            <% @conflicting_request.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+            <% end %>
+        </ul>
+    </div>
+<% end %>
+
+<% if @time_off_requests.any? %>
+    <table>
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Business</th>
+                <th>Dates</th>
+                <th>Status</th>
+                <th>Reviewed By</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% @time_off_requests.each do |request| %>
+                <tr>
+                    <td><%= request.membership.user.name %></td>
+                    <td><%= request.membership.business.name %></td>
+                    <td><%= request.start_date %> to <%= request.end_date %></td>
+                    <td><%= request.status.to_s.capitalize %></td>
+                    <td><%= request.reviewed_by&.user&.name || "none" %></td>
+                    <td>
+                        <% if request.pending? %>
+                            <%= button_to "Approve", approve_time_off_request_path(request), method: :patch %>
+                            <%= button_to "Deny", deny_time_off_request_path(request), method: :patch %>
+                        <% else %>
+                            <span>Reviewed</span>
+                        <% end %>
+                    </td>
+                </tr>
+            <% end %>
+        </tbody>
+    </table>
+<% else %>
+    <p>No time-off requests</p>
+<% end %>
