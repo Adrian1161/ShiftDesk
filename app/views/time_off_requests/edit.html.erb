@@ -1,0 +1,32 @@
+<% content_for :title, "Edit time-off request" %>
+
+<h1>Edit time-off request</h1>
+
+<%= form_with model: @time_off_request, class: "form" do |form| %>
+  <% if @time_off_request.errors.any? %>
+    <div class="error-summary" role="alert">
+      <p>Please fix the following:</p>
+      <ul>
+        <% @time_off_request.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form.hidden_field :lock_version %>
+
+  <div class="field">
+    <%= form.label :start_date %>
+    <%= form.date_field :start_date %>
+  </div>
+
+  <div class="field">
+    <%= form.label :end_date %>
+    <%= form.date_field :end_date %>
+  </div>
+
+  <%= form.submit "Save changes" %>
+<% end %>
+
+<p><%= link_to "Back to time-off requests", time_off_requests_path %></p>

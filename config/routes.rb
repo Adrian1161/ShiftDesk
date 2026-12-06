@@ -1,8 +1,9 @@
 Rails.application.routes.draw do
-  resources :time_off_requests, only: [ :index, :new, :create ] do
+  resources :time_off_requests, only: [ :index, :new, :create, :edit, :update ] do
     member do
       patch :approve
       patch :deny
+      patch :cancel
     end
   end
   root "businesses#new"

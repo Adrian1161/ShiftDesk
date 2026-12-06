@@ -4,7 +4,8 @@
 
 <% if @conflicting_request&.errors&.any? %>
   <div class="error-summary" role="alert">
-    <p>Could not approve time-off request for <%= @conflicting_request.membership.user.name %></p>
+    <p>Could not <%= action_name == "deny" ? "deny" : "approve" %> time-off request
+      for <%= @conflicting_request.membership.user.name %></p>
     <ul>
       <% @conflicting_request.errors.full_messages.each do |message| %>
         <li><%= message %></li>
@@ -20,39 +21,48 @@
   <table>
     <caption>Your own requests, plus your team's requests if you are a manager.</caption>
     <thead>
-      <tr>
-        <th scope="col">Employee</th>
-        <th scope="col">Business</th>
-        <th scope="col">Dates</th>
-        <th scope="col">Status</th>
-        <th scope="col">Reviewed by</th>
-        <th scope="col">Actions</th>
-      </tr>
+    <tr>
+      <th scope="col">Employee</th>
+      <th scope="col">Business</th>
+      <th scope="col">Dates</th>
+      <th scope="col">Status</th>
+      <th scope="col">Reviewed by</th>
+      <th scope="col">Actions</th>
+    </tr>
     </thead>
     <tbody>
-      <% @time_off_requests.each do |request| %>
-        <% employee = request.membership.user.name %>
-        <% dates = "#{request.start_date.strftime('%b %-d, %Y')} to #{request.end_date.strftime('%b %-d, %Y')}" %>
-        <tr>
-          <td><%= employee %></td>
-          <td><%= request.membership.business.name %></td>
-          <td><%= dates %></td>
-          <td><span class="status status-<%= request.status %>"><%= request.status.to_s.capitalize %></span></td>
-          <td><%= request.reviewed_by&.user&.name || "Not yet" %></td>
-          <td class="actions">
-            <% if request.pending? && reviewable_business_ids.include?(request.membership.business_id) %>
-              <%= button_to "Approve", approve_time_off_request_path(request), method: :patch,
-                    aria: { label: "Approve #{employee}'s time off, #{dates}" } %>
-              <%= button_to "Deny", deny_time_off_request_path(request), method: :patch,
-                    class: "button-danger", aria: { label: "Deny #{employee}'s time off, #{dates}" } %>
-            <% elsif request.pending? %>
-              Waiting for a manager
-            <% else %>
-              Reviewed
+    <% @time_off_requests.each do |request| %>
+      <% employee = request.membership.user.name %>
+      <% dates = "#{request.start_date.strftime('%b %-d, %Y')} to #{request.end_date.strftime('%b %-d, %Y')}" %>
+      <tr>
+        <td><%= employee %></td>
+        <td><%= request.membership.business.name %></td>
+        <td><%= dates %></td>
+        <td><span class="status status-<%= request.status %>"><%= request.status.to_s.capitalize %></span></td>
+        <td><%= request.reviewed_by&.user&.name || "Not yet" %></td>
+        <td class="actions">
+          <% if request.pending? %>
+            <% if request.membership.user_id == current_user.id %>
+              <%= link_to "Edit", edit_time_off_request_path(request) %>
+              <%= button_to "Cancel request", cancel_time_off_request_path(request), method: :patch, class: "button-danger" %>
             <% end %>
-          </td>
-        </tr>
-      <% end %>
+
+            <% if reviewable_business_ids.include?(request.membership.business_id) %>
+              <%= button_to "Approve", approve_time_off_request_path(request), method: :patch,
+                            aria: { label: "Approve #{employee}'s time off, #{dates}" } %>
+              <%= button_to "Deny", deny_time_off_request_path(request), method: :patch,
+                            class: "button-danger", aria: { label: "Deny #{employee}'s time off, #{dates}" } %>
+            <% else %>
+              Waiting for a manager
+            <% end %>
+          <% elsif request.status == "cancelled" %>
+            Cancelled
+          <% else %>
+            Reviewed
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
     </tbody>
   </table>
 <% else %>
