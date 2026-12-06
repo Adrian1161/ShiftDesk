@@ -27,3 +27,8 @@ When("I select the week of {string}") do |date|
   fill_in "Week containing", with: date
   click_button "Show week"
 end
+
+When("I visit the weekly labor summary for {string}") do |business_name|
+  business = Business.find_by!(name: business_name)
+  visit business_labor_summary_path(business)
+end
