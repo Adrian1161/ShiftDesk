@@ -25,3 +25,19 @@ Feature: Owner team management and labor summary
     Then I should see "Sam Employee"
     And I should see "8.00"
     And I should see "$160.00"
+
+  Scenario: Owner cannot set a negative hourly rate
+    When I set "Sam Employee" to manager at -5 dollars per hour
+    Then I should see "Hourly rate must be greater than or equal to 0"
+    And I should see "Sam Employee (employee)"
+
+  Scenario: Owner sees a message when no schedule is published for the selected week
+    When I follow "Weekly labor summary"
+    And I select the week of "2026-12-21"
+    Then I should see "No published schedule for this week."
+
+  Scenario: Non-owner cannot view the weekly labor summary
+    When I press "Sign out"
+    And I am signed in as "Sam Employee"
+    And I visit the weekly labor summary for "Corner Cafe"
+    Then I should see a forbidden response

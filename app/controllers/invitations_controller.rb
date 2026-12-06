@@ -76,7 +76,9 @@ class InvitationsController < ApplicationController
 
   def find_invitation
     invitation = Invitation.find_signed(params[:token], purpose: :join)
-    invitation unless invitation&.accepted?
+    return nil if invitation.nil? || invitation.accepted?
+
+    invitation
   end
 
   def render_invalid_invitation
