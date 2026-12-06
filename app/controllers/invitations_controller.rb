@@ -71,12 +71,14 @@ class InvitationsController < ApplicationController
     @business = current_user&.businesses&.find_by(id: params[:business_id])
     return head :not_found unless @business
 
-    head :forbidden unless @business.memberships.exists?(user: current_user, role: "owner")
+    return head :forbidden unless @business.memberships.exists?(user: current_user, role: "owner")
   end
 
   def find_invitation
     invitation = Invitation.find_signed(params[:token], purpose: :join)
-    invitation unless invitation&.accepted?
+    return nil if invitation.nil? || invitation.accepted?
+
+    invitation
   end
 
   def render_invalid_invitation

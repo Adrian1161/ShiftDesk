@@ -17,7 +17,7 @@ class ApplicationController < ActionController::Base
   end
 
   def authorize_business_access
-    business - Business.find_by(id: params[:business_id] || params[:id])
+    business = Business.find_by(id: params[:business_id] || params[:id])
     unless current_user && current_user.businesses.include?(business)
       flash[:alert] = "Access denied to another business's data."
       redirect_to root_path
