@@ -11,6 +11,7 @@ development:
 test:
   <<: *default
 
+# Production uses an in-memory cache on Heroku (see config/environments/production.rb),
+# so there is no separate "cache" database to point at.
 production:
-  database: cache
   <<: *default

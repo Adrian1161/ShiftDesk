@@ -9,7 +9,8 @@
 #   end
 
 # Demo data for trying out schedules in development. Every demo account's password is "password123".
-if Rails.env.development?
+# To load it on Heroku too (e.g. for a demo): heroku run "SEED_DEMO_DATA=true bin/rails db:seed"
+if Rails.env.development? || ENV["SEED_DEMO_DATA"] == "true"
   business = Business.find_or_create_by!(name: "Corner Cafe")
 
   members = {
