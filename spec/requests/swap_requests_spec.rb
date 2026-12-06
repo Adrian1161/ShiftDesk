@@ -24,6 +24,14 @@ RSpec.describe "Offering and accepting shift swaps", type: :request do
   # "Now" is Wednesday, Nov 4, 2026 at noon.
   around { |example| travel_to(Time.zone.local(2026, 11, 4, 12)) { example.run } }
 
+  before do
+    casey.availabilities.create!(
+      day_of_week: 4,
+      start_time: "09:00",
+      end_time: "17:00"
+    )
+  end
+
   it "requires signing in" do
     get business_swap_requests_path(business)
 
@@ -88,7 +96,7 @@ RSpec.describe "Offering and accepting shift swaps", type: :request do
 
       sign_in(sam)
       get business_swap_requests_path(business)
-      expect(response.body).to include("No coworkers are offering shifts right now.")
+      expect(response.body).to include("No shift offers fit your availability, time off, and schedule.")
     end
 
     it "does not list offers from another business" do
