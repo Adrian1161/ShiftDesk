@@ -16,6 +16,7 @@ class SwapRequest < ApplicationRecord
 
   validate :shift_can_be_offered, on: :create
   validate :shift_has_no_other_unresolved_swap, on: :create
+  validate :no_overlapping_shifts_when_approved
 
   # A coworker takes the shift, pending manager approval. The shift itself is not reassigned yet.
   def accept_by(membership)
@@ -33,7 +34,57 @@ class SwapRequest < ApplicationRecord
     false
   end
 
+  def approve!(reviewer)
+    validate_reviewer!(reviewer)
+    validate_awaiting_approval!
+
+    transaction do
+      update!(status: :approved)
+      shift.update!(membership: taker)
+    end
+  end
+
+  def overlapping_shifts
+    return Shift.none if taker_id.blank? || shift.blank?
+
+    Shift.where(membership_id: taker_id)
+         .where.not(id: shift.id)
+         .where("starts_at < ? AND ends_at > ?", shift.ends_at, shift.starts_at)
+         .order(:starts_at)
+  end
+
   private
+
+  def validate_reviewer!(reviewer)
+    unless reviewer.is_a?(Membership) &&
+           reviewer.business_id == shift&.schedule_week&.business_id &&
+           reviewer.role == "manager"
+      raise ArgumentError, "Only a manager in the same business can review this swap request"
+    end
+  end
+
+  def validate_awaiting_approval!
+    unless accepted? && taker.present?
+      errors.add(:base, "This swap request is not awaiting approval.")
+      raise ActiveRecord::RecordInvalid, self
+    end
+  end
+
+  def no_overlapping_shifts_when_approved
+    return unless approved?
+
+    conflicts = overlapping_shifts
+    return if conflicts.empty?
+
+    conflict_summary = conflicts.map do |conflict|
+      "#{conflict.starts_at.strftime('%Y-%m-%d %H:%M')} - #{conflict.ends_at.strftime('%Y-%m-%d %H:%M')}"
+    end.join(", ")
+
+    errors.add(
+      :base,
+      "Cannot approve swap request due to overlapping assigned shifts: #{conflict_summary}"
+    )
+  end
 
   def shift_can_be_offered
     return if shift.blank? || requester.blank?

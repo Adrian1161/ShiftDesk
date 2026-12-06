@@ -19,12 +19,21 @@
         <% shift = swap_request.shift %>
         <% requester = swap_request.requester.user.name %>
         <% taker = swap_request.taker.user.name %>
+        <% conflicts = swap_request.overlapping_shifts %>
         <% swap_name = "swap of #{requester}'s #{shift.starts_at.strftime('%A, %b %-d')} shift to #{taker}" %>
         <tr>
           <td><%= shift.starts_at.strftime("%A, %b %-d, %Y") %></td>
           <td><%= shift.starts_at.strftime("%-I:%M %p") %> – <%= shift.ends_at.strftime("%-I:%M %p") %></td>
           <td><%= requester %></td>
-          <td><%= taker %></td>
+          <td>
+            <%= taker %>
+            <% if conflicts.any? %>
+              <p class="conflict-warning">
+                <strong>Warning:</strong> <%= taker %> already works overlapping shifts:
+                <%= conflicts.map { |c| "#{c.starts_at.strftime('%Y-%m-%d %H:%M')} - #{c.ends_at.strftime('%Y-%m-%d %H:%M')}" }.join(", ") %>
+              </p>
+            <% end %>
+          </td>
           <td class="actions">
             <%= button_to "Approve", approve_business_swap_approval_path(@business, swap_request), method: :patch,
                   aria: { label: "Approve #{swap_name}" } %>
