@@ -256,6 +256,16 @@ main:focus {
   border-color: var(--warn-border);
 }
 
+/* Shown inside a table cell, e.g. a swap that would double-book the coworker. */
+.conflict-warning {
+  margin: 0.4rem 0 0;
+  padding: 0.4rem 0.6rem;
+  background: var(--warn-bg);
+  border-left: 4px solid var(--warn-border);
+  color: var(--warn-text);
+  font-size: 0.9rem;
+}
+
 .empty-state {
   padding: 1.25rem;
   background: var(--page-bg);
