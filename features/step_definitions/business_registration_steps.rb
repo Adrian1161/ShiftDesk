@@ -26,11 +26,34 @@ Then("an invitation email should be sent to {string}") do |email|
 end
 
 When("the employee accepts the invitation as {string} with password {string}") do |name, password|
-  invitation = Invitation.last
-  token = invitation.signed_id(purpose: :join, expires_in: 7.days)
-  visit accept_invitation_path(token: token)
+  step %(the invitee joins as "#{name}" with password "#{password}" and confirmation "#{password}")
+end
+
+# The owner's invitation, created directly so the scenario can start at the invitee's link.
+Given("{string} has invited {string} to join") do |owner_name, email|
+  owner = Membership.joins(:user).find_by!(users: { name: owner_name }, role: "owner")
+  owner.business.invitations.create!(email: email, invited_by: owner.user)
+end
+
+When("the invitee joins as {string} with password {string} and confirmation {string}") do |name, password, confirmation|
+  visit invitation_link
   fill_in "Your name", with: name
   fill_in "Choose a password", with: password
-  fill_in "Password confirmation", with: password
+  fill_in "Password confirmation", with: confirmation
   click_button "Join business"
+end
+
+When("the invitee joins with their existing password {string}") do |password|
+  visit invitation_link
+  fill_in "Your password", with: password
+  click_button "Join business"
+end
+
+When("someone opens the same invitation link again") do
+  visit invitation_link
+end
+
+# The link from the most recent invitation email.
+def invitation_link
+  accept_invitation_path(token: Invitation.last.signed_id(purpose: :join, expires_in: 7.days))
 end
