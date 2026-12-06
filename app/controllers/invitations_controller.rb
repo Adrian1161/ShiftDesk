@@ -71,7 +71,7 @@ class InvitationsController < ApplicationController
     @business = current_user&.businesses&.find_by(id: params[:business_id])
     return head :not_found unless @business
 
-    return head :forbidden unless @business.memberships.exists?(user: current_user, role: "owner")
+    head :forbidden unless @business.memberships.exists?(user: current_user, role: "owner")
   end
 
   def find_invitation
