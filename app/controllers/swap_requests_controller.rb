@@ -3,9 +3,10 @@ class SwapRequestsController < ApplicationController
   before_action :set_business_and_membership
 
   # Shift offers from coworkers, plus the offers I have accepted.
+  # Also as part of US 15 other available shifts
   def index
     business_swaps = SwapRequest.for_business(@business).soonest_first.includes(shift: :schedule_week, requester: :user)
-    @offers = business_swaps.offered.where.not(requester: @membership).merge(Shift.where(starts_at: Time.current..))
+    @offers = business_swaps.offered.where.not(requester: @membership).where("shifts.starts_at > ?", Time.current).select { |offer| @membership.available_for_shift?(offer.shift) }
     @accepted_by_me = business_swaps.accepted.where(taker: @membership)
   end
 
@@ -23,11 +24,17 @@ class SwapRequestsController < ApplicationController
 
   def accept
     swap_request = SwapRequest.for_business(@business).find(params[:id])
-
-    if swap_request.accept_by(@membership)
+    # adding if statement to method as part of US 15 to check if this fits in the availability, time off, and existing shifts
+    if swap_request.offered? &&
+       swap_request.requester_id != @membership.id &&
+       swap_request.shift.starts_at > Time.current &&
+       !@membership.available_for_shift?(swap_request.shift)
+      redirect_to business_swap_requests_path(@business),
+                  alert: "This shift no longer fits your availability, time off, or existing shifts."
+    elsif swap_request.accept_by(@membership)
       redirect_to business_swap_requests_path(@business),
                   notice: "You accepted the shift on #{shift_date(swap_request.shift)}. " \
-                          "It becomes yours once a manager approves it."
+                    "It becomes yours once a manager approves it."
     else
       redirect_to business_swap_requests_path(@business), alert: swap_request.errors.full_messages.to_sentence
     end
