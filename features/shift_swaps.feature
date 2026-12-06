@@ -7,6 +7,7 @@ Feature: Offer and accept shift swaps
     Given today is "2026-11-04 12:00"
     And "Sam Employee" and "Casey Coworker" are employees of "Corner Cafe"
     And "Sam Employee" has a published shift on "2026-11-05" from "09:00" to "17:00"
+    And "Casey Coworker" has weekly availability on "Thursday" from "09:00" to "17:00"
 
   Scenario: Employee offers an upcoming shift
     Given "Sam Employee" has their upcoming shifts open
@@ -31,7 +32,7 @@ Feature: Offer and accept shift swaps
   Scenario: Employees do not see their own offers
     Given "Sam Employee" has offered the shift on "2026-11-05"
     When "Sam Employee" has the shift offers page open
-    Then I should see "No coworkers are offering shifts right now."
+    Then I should see "No shift offers fit your availability, time off, and schedule."
 
   Scenario: Employee cannot offer the same shift twice
     Given "Sam Employee" has their upcoming shifts open
