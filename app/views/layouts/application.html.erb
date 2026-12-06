@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title><%= content_for(:title) || "Shift Desk" %></title>
+    <%# Every page sets its own title with content_for :title, so browser tabs and screen readers can tell pages apart. %>
+    <title><%= [ content_for(:title), "ShiftDesk" ].compact_blank.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Shift Desk">
+    <meta name="application-name" content="ShiftDesk">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -27,13 +28,27 @@
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <header class="site-header">
-      <%= link_to "ShiftDesk", navigation_business || root_path, class: "site-name" %>
+      <div class="site-header-bar">
+        <%= link_to "ShiftDesk", navigation_business || root_path, class: "site-name" %>
+        <% if current_user %>
+          <div class="site-account">
+            <span>Signed in as <%= current_user.name %></span>
+            <%= button_to "Sign out", session_path, method: :delete %>
+          </div>
+        <% end %>
+      </div>
       <%= render "layouts/navigation" %>
     </header>
 
     <main id="main-content" tabindex="-1">
       <%= render "layouts/flash" %>
-      <%= yield %>
+      <div class="page">
+        <%= yield %>
+      </div>
     </main>
+
+    <footer class="site-footer">
+      <p>ShiftDesk: scheduling for small teams</p>
+    </footer>
   </body>
 </html>

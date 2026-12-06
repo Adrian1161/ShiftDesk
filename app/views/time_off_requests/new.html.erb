@@ -1,8 +1,10 @@
+<% content_for :title, "Request time off" %>
+
 <h1>Request time off</h1>
 
-<%= form_with model: @time_off_request do |form| %>
+<%= form_with model: @time_off_request, class: "form" do |form| %>
   <% if @time_off_request.errors.any? %>
-    <div role="alert">
+    <div class="error-summary" role="alert">
       <p>Please fix the following:</p>
       <ul>
         <% @time_off_request.errors.full_messages.each do |message| %>
@@ -12,22 +14,24 @@
     </div>
   <% end %>
 
-  <div>
+  <div class="field">
     <%= form.label :membership_id, "Business" %>
     <%= form.collection_select :membership_id, @memberships, :id,
                                ->(membership) { membership.business.name },
                                { prompt: "Select a business" } %>
   </div>
 
-  <div>
+  <div class="field">
     <%= form.label :start_date %>
     <%= form.date_field :start_date %>
   </div>
 
-  <div>
+  <div class="field">
     <%= form.label :end_date %>
     <%= form.date_field :end_date %>
   </div>
 
   <%= form.submit "Submit request" %>
 <% end %>
+
+<p><%= link_to "See my time-off requests", time_off_requests_path %></p>

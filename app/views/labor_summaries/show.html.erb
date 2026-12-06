@@ -2,9 +2,11 @@
 
 <h1>Weekly labor summary</h1>
 
-<%= form_with url: business_labor_summary_path(@business), method: :get do |form| %>
-  <%= form.label :week_start, "Week containing" %>
-  <%= form.date_field :week_start, value: @week_start, required: true %>
+<%= form_with url: business_labor_summary_path(@business), method: :get, class: "inline-form" do |form| %>
+  <div class="field">
+    <%= form.label :week_start, "Week containing" %>
+    <%= form.date_field :week_start, value: @week_start, required: true %>
+  </div>
   <%= form.submit "Show week" %>
 <% end %>
 
@@ -39,7 +41,7 @@
     </tfoot>
   </table>
 <% else %>
-  <p>No published schedule for this week.</p>
+  <p class="empty-state">No published schedule for this week.</p>
 <% end %>
 
 <p><%= link_to "Back to #{@business.name}", @business %></p>

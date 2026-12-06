@@ -174,6 +174,27 @@ Then("the manager should see an alert that the swap is no longer awaiting approv
     expect(last_response.body).to include("This swap request is no longer awaiting approval.")
 end
 
+# Jeff (the coworker) already works midday on the day of Tom's shift (2030-12-03, 09:00-17:00).
+Given("an accepted shift swap would give the coworker overlapping shifts") do
+  step "a shift swap has been accepted by another employee"
+  @week.shifts.create!(
+    membership: @coworker,
+    starts_at: Time.zone.parse("2030-12-03 12:00"),
+    ends_at: Time.zone.parse("2030-12-03 20:00")
+  )
+end
+
+Then("the manager should see the overlapping shift listed as a warning") do
+  expect(last_response.body).to include("Jeff Employee already works overlapping shifts:", "2030-12-03 12:00 - 2030-12-03 20:00")
+end
+
+Then("the manager should see an error listing the overlapping shift") do
+  expect(@swap_request.reload.status).to eq("accepted")
+  follow_redirect!
+  expect(last_response.body).to include("Cannot approve swap request due to overlapping assigned shifts: " \
+                                        "2030-12-03 12:00 - 2030-12-03 20:00")
+end
+
 When("the manager tries to approve the swap request") do
   step "the manager approves the swap request"
 end

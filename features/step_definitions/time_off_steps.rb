@@ -29,7 +29,9 @@ end
 
 Then("I should see a time-off request for {string} from {string} to {string} with status {string}") do |employee_name, start_date, end_date, status|
     within("tbody tr", text: employee_name) do
-        assert_text "#{start_date} to #{end_date}"
+        # The page shows dates like "Dec 15, 2026"; the feature writes them as 2026-12-15.
+        shown = ->(date) { Date.iso8601(date).strftime("%b %-d, %Y") }
+        assert_text "#{shown.(start_date)} to #{shown.(end_date)}"
         assert_text status
     end
 end

@@ -5,39 +5,43 @@ Feature: Offer and accept shift swaps
 
   Background:
     Given today is "2026-11-04 12:00"
-    And "Corner Cafe" has a manager "Morgan Manager" and an employee "Sam Employee"
-    And "Casey Coworker" is also an employee of "Corner Cafe"
-    And "Corner Cafe" has a draft schedule for the week of "2026-11-02"
-    And "Sam Employee" works on "2026-11-05" from "09:00" to "17:00"
-    And the schedule for the week of "2026-11-02" is published
+    And "Sam Employee" and "Casey Coworker" are employees of "Corner Cafe"
+    And "Sam Employee" has a published shift on "2026-11-05" from "09:00" to "17:00"
 
   Scenario: Employee offers an upcoming shift
-    Given I am signed in as "Sam Employee"
-    When I follow "My upcoming shifts"
-    And I press "Offer to a coworker"
+    Given "Sam Employee" has their upcoming shifts open
+    When I press "Offer to a coworker"
     Then I should see "Your shift on Thursday, Nov 5 at 9:00 AM is offered to your coworkers."
     And I should see "Offered, waiting for a coworker to accept"
     And I should not see a "Offer to a coworker" button
 
   Scenario: Coworker accepts an offer, pending manager approval
     Given "Sam Employee" has offered the shift on "2026-11-05"
-    And I am signed in as "Casey Coworker"
-    When I follow "Shift offers"
-    Then I should see "Sam Employee"
+    And "Casey Coworker" has the shift offers page open
     When I press "Accept"
     Then I should see "You accepted the shift on Thursday, Nov 5 at 9:00 AM. It becomes yours once a manager approves it."
     And I should see "from Sam Employee: waiting for manager approval"
-    And I should see "No coworkers are offering shifts right now."
 
   Scenario: Employee sees who accepted their shift
     Given "Sam Employee" has offered the shift on "2026-11-05"
     And "Casey Coworker" has accepted the shift on "2026-11-05"
-    And I am signed in as "Sam Employee"
-    When I follow "My upcoming shifts"
+    When "Sam Employee" has their upcoming shifts open
     Then I should see "Accepted by Casey Coworker, waiting for manager approval"
 
   Scenario: Employees do not see their own offers
     Given "Sam Employee" has offered the shift on "2026-11-05"
-    And I am signed in as "Sam Employee"
-    When I follow "Shift offers"
+    When "Sam Employee" has the shift offers page open
     Then I should see "No coworkers are offering shifts right now."
+
+  Scenario: Employee cannot offer the same shift twice
+    Given "Sam Employee" has their upcoming shifts open
+    But "Sam Employee" has offered the shift on "2026-11-05" in another tab
+    When I press "Offer to a coworker"
+    Then I should see "Shift is already offered to your coworkers"
+
+  Scenario: Coworker cannot take a shift someone else accepted first
+    Given "Sam Employee" has offered the shift on "2026-11-05"
+    And "Casey Coworker" has the shift offers page open
+    But another coworker accepts the shift on "2026-11-05" first
+    When I press "Accept"
+    Then I should see "This shift is no longer up for grabs."

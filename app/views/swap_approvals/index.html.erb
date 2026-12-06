@@ -1,40 +1,49 @@
+<% content_for :title, "Pending swap approvals · #{@business.name}" %>
+
 <h1>Pending Swap Approvals</h1>
 
-<% if flash[:alert].present? %>
-    <p role="alert"><%= flash[:alert] %></p>
-<% end %>
-
-<% if flash[:notice].present? %>
-    <p role="status"><%= flash[:notice] %></p>
-<% end %>
-
-<% @pending_approvals.each do |swap_request| %>
-    <% conflicts = swap_request.overlapping_shifts %>
-
-    <p>
-        Offered by: <%= swap_request.requester.user.name %>
-    </p>
-
-    <p>
-        Accepted by: <%= swap_request.taker.user.name %>
-    </p>
-
-    <p>
-        Start Time: <%= swap_request.shift.starts_at.strftime("%B %d, %Y at %I:%M %p") %>
-    </p>
-
-    <p>
-        End Time: <%= swap_request.shift.ends_at.strftime("%B %d, %Y at %I:%M %p") %>
-    </p>
-
-    <% if conflicts.any? %>
-        <p role="alert">
-            Overlapping shifts for <%= swap_request.taker.user.name %>:
-            <%= conflicts.map { |c| "#{c.starts_at.strftime('%Y-%m-%d %H:%M')} - #{c.ends_at.strftime('%Y-%m-%d %H:%M')}" }.join(", ") %>
-        </p>
-    <% end %>
-
-    <%= button_to "Approve", approve_business_swap_approval_path(@business, swap_request), method: :patch %>
-
-    <%= button_to "Deny", reject_business_swap_approval_path(@business, swap_request), method: :patch %>
+<% if @pending_approvals.any? %>
+  <table>
+    <caption>Shifts a coworker has agreed to take. Approving moves the shift to them; denying keeps it with the original employee.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Time</th>
+        <th scope="col">Offered by</th>
+        <th scope="col">Accepted by</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @pending_approvals.each do |swap_request| %>
+        <% shift = swap_request.shift %>
+        <% requester = swap_request.requester.user.name %>
+        <% taker = swap_request.taker.user.name %>
+        <% conflicts = swap_request.overlapping_shifts %>
+        <% swap_name = "swap of #{requester}'s #{shift.starts_at.strftime('%A, %b %-d')} shift to #{taker}" %>
+        <tr>
+          <td><%= shift.starts_at.strftime("%A, %b %-d, %Y") %></td>
+          <td><%= shift.starts_at.strftime("%-I:%M %p") %> – <%= shift.ends_at.strftime("%-I:%M %p") %></td>
+          <td><%= requester %></td>
+          <td>
+            <%= taker %>
+            <% if conflicts.any? %>
+              <p class="conflict-warning">
+                <strong>Warning:</strong> <%= taker %> already works overlapping shifts:
+                <%= conflicts.map { |c| "#{c.starts_at.strftime('%Y-%m-%d %H:%M')} - #{c.ends_at.strftime('%Y-%m-%d %H:%M')}" }.join(", ") %>
+              </p>
+            <% end %>
+          </td>
+          <td class="actions">
+            <%= button_to "Approve", approve_business_swap_approval_path(@business, swap_request), method: :patch,
+                  aria: { label: "Approve #{swap_name}" } %>
+            <%= button_to "Deny", reject_business_swap_approval_path(@business, swap_request), method: :patch,
+                  class: "button-danger", aria: { label: "Deny #{swap_name}" } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="empty-state">No swaps are waiting for approval.</p>
 <% end %>

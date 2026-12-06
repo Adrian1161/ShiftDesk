@@ -32,6 +32,20 @@ RSpec.describe "Shared layout and navigation", type: :request do
       expect(page.at_css("a.skip-link")["href"]).to eq("#main-content")
       expect(page.at_css("header nav[aria-label='Main']")).to be_present
       expect(page.at_css("main#main-content")).to be_present
+      expect(page.at_css("footer")).to be_present
+    end
+
+    it "gives each page its own title" do
+      membership = member("owner", "Alex Owner")
+      get new_session_path
+      sign_in_title = Nokogiri::HTML(response.body).title
+
+      sign_in(membership)
+      get business_schedule_weeks_path(business)
+      schedules_title = Nokogiri::HTML(response.body).title
+
+      expect(sign_in_title).to eq("Sign in · ShiftDesk")
+      expect(schedules_title).to eq("Schedules · Corner Cafe · ShiftDesk")
     end
   end
 
@@ -46,7 +60,8 @@ RSpec.describe "Shared layout and navigation", type: :request do
       sign_in(member("employee", "Sam Employee"))
       follow_redirect!
 
-      expect(nav_labels).to eq([ "Home", "My upcoming shifts", "Shift offers", "Schedules", "Request time off" ])
+      expect(nav_labels).to eq([ "Home", "My upcoming shifts", "Shift offers", "Schedules",
+                                 "Request time off", "Time-off requests" ])
       expect(response.body).to include("Signed in as Sam Employee", "Sign out")
     end
 
@@ -55,7 +70,7 @@ RSpec.describe "Shared layout and navigation", type: :request do
       follow_redirect!
 
       expect(nav_labels).to eq([ "Home", "My upcoming shifts", "Shift offers", "Schedules",
-                                 "Pending swap approvals", "Request time off" ])
+                                 "Pending swap approvals", "Request time off", "Time-off requests" ])
     end
 
     it "shows an owner the pages for running the business" do

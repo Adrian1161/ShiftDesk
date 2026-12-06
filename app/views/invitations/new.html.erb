@@ -1,10 +1,15 @@
+<% content_for :title, "Invite an employee · #{@business.name}" %>
+
 <h1>Invite an employee to <%= @business.name %></h1>
 
 <% if @invitation.errors.any? %>
-  <p role="alert"><%= @invitation.errors.full_messages.to_sentence %></p>
+  <p class="error-summary" role="alert"><%= @invitation.errors.full_messages.to_sentence %></p>
 <% end %>
 
-<%= form_with model: [@business, @invitation] do |form| %>
-  <p><%= form.label :email, "Employee email" %><br><%= form.email_field :email, required: true %></p>
+<%= form_with model: [@business, @invitation], class: "form" do |form| %>
+  <div class="field">
+    <%= form.label :email, "Employee email" %>
+    <%= form.email_field :email, required: true, autocomplete: "off" %>
+  </div>
   <%= form.submit "Send invitation" %>
 <% end %>

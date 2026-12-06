@@ -48,3 +48,14 @@ Feature: Swap Approvals
         When the manager tries to reject the swap request
         Then the swap request should remain approved
         And the manager should see an alert that the swap is no longer awaiting approval
+
+    Scenario: Manager is warned that a swap would give the coworker overlapping shifts
+        Given an accepted shift swap would give the coworker overlapping shifts
+        When the manager visits the pending swap approvals page
+        Then the manager should see the overlapping shift listed as a warning
+
+    Scenario: Manager cannot approve a swap that would give the coworker overlapping shifts
+        Given an accepted shift swap would give the coworker overlapping shifts
+        When the manager tries to approve the swap request
+        Then the shift should remain assigned to the original employee
+        And the manager should see an error listing the overlapping shift
