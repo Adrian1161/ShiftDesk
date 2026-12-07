@@ -83,7 +83,7 @@ I am a manager viewing a shift I created, when I edit or delete it, then the cha
 As a user, I want a consistent, accessible layout with a navigation bar that shows only the pages for my role, plus clear success and error messages, so that I can find features easily, even with JavaScript disabled.
 
 ### Acceptance Criteria:
-I am on any page, with or without JavaScript, then I see the shared layout with a navigation bar showing only my role's pages and a success or error message after each action, and the page passes a WCAG AA accessibility
+I am on any page, with or without JavaScript, then I see the shared layout with a navigation bar showing only my role's pages and a success or error message after each action, and the page passes a WCAG AA accessibility check.
 
 ## Story 15 (Essential):
 As an employee, I want to see only the open shift offers that fit my availability and don't fall on my time off so that I only pick up shifts I can work.
@@ -114,3 +114,15 @@ As an employee or manager, I want to be denied access to the labor summary, and 
 
 ### Acceptance Criteria:
 I am an employee or manager, when I try to open the labor summary, then access is denied with no hours or costs shown, and given I am the owner, when I choose a week with no published schedule, then I see "No published schedule for this week" instead of a table of zeros or blanks.
+
+## Story 20 (Essential, GUI):
+As a user, I want every page to share one clear, consistent design, and as a developer I want an up-to-date diagram of the database, so that the app is easy to use on any screen and the data model is easy to understand.
+
+### Acceptance Criteria:
+I am on any page, on a phone or a desktop, then forms, tables, buttons and status labels share one style, text and buttons meet WCAG AA colour contrast, statuses are written out rather than shown by colour alone, and the page reflows without sideways scrolling; and the repository's design document includes an entity-relationship diagram generated from the current models.
+
+## Story 21 (Essential):
+As a manager, I want to start a new schedule week and enter my weekly availability, and as an owner I want to approve shift swaps, so that every step of scheduling can be done in the app, documented for the people who use and maintain it.
+
+### Acceptance Criteria:
+I am a manager or owner, when I choose a date under "Start a new week", then a draft week starting on that Monday opens, while a week that has already ended is refused and an existing week opens instead of a duplicate. I am a manager or employee, when I add a time on "My availability", then it is listed and shift offers only show shifts that fit it, while an end time before the start time or an overlapping time shows an error and saves nothing. I am the owner, when I approve an accepted swap, then the shift moves to the coworker. The repository has a README, a user guide, a development guide and a deployment guide that match the app.

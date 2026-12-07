@@ -1,7 +1,8 @@
 # Development guide
 
 How to go from a fresh clone to a running app with every check passing. For production, see the
-[deployment guide](deployment.md); for how the app is built, see the [system design](design.md).
+[deployment guide](deployment.md); for how the app is built, see the [system design](design.md), and for why, the
+[architecture decision records](adr/README.md).
 
 ## 1. Install the tools
 

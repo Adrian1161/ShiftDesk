@@ -306,6 +306,13 @@ main:focus {
   color: var(--alert-text);
 }
 
+/* Neutral: the person withdrew it, so it is neither good nor bad. --muted is 7.6:1 on --table-head. */
+.status-cancelled {
+  background: var(--table-head);
+  border-color: var(--field-border);
+  color: var(--muted);
+}
+
 /* ---------- Buttons ---------- */
 
 button,

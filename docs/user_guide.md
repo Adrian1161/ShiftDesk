@@ -24,7 +24,7 @@ role. You only see the menu links for the things your role can do.
 | Set my weekly availability | | ✓ | ✓ |
 | See my upcoming shifts, offer or accept a shift swap | | ✓ | ✓ |
 | Approve or reject a shift swap | ✓ | ✓ | |
-| Request time off | | ✓ | ✓ |
+| Request, edit or cancel my time off | | ✓ | ✓ |
 | Approve or deny time off | | ✓ | |
 | Invite employees, change roles and pay, remove staff | ✓ | | |
 | Weekly labor summary | ✓ | | |
@@ -148,7 +148,7 @@ instead.
 If the employee is already scheduled during those dates, approval is blocked and the message lists the
 shifts that clash. Move or reassign those shifts first, or deny the request.
 
-Managers can also request their own time off, set their availability and swap shifts, like employees.
+Managers can also request, edit and cancel their own time off, set their availability and swap shifts, like employees.
 
 ## Employees
 
@@ -197,8 +197,19 @@ Dates can't be in the past, and the end date can't be before the start date.
 
 ### Check your time-off requests
 
-Choose **Time-off requests** to see each request's status (**Pending**, **Approved** or **Denied**) and who
-reviewed it.
+Choose **Time-off requests** to see each request's status (**Pending**, **Approved**, **Denied** or
+**Cancelled**) and who reviewed it.
+
+### Change or cancel a time-off request
+
+While a request is still **Pending**, you can change it or take it back:
+
+- **Change the dates:** choose **Edit** next to the request, pick the new **Start date** and **End date**,
+  and choose **Save changes**. It stays **Pending**, and your manager sees the new dates.
+- **Cancel it:** choose **Cancel request**. It is marked **Cancelled** straight away, with no "are you
+  sure?" step, and your manager can no longer approve or deny it.
+
+Once a manager has approved or denied a request, it can't be changed. Submit a new request instead.
 
 ## Messages you may see
 
@@ -215,6 +226,8 @@ reviewed it.
 | This shift no longer fits your availability, time off, or existing shifts. | Something changed since you opened Shift offers. Reload the page. |
 | Cannot approve … due to overlapping assigned shifts: … | Approving would double-book someone. The clashing shifts are listed. |
 | This swap request is no longer awaiting approval. | Another manager already approved or rejected it. |
+| Only pending requests can be edited or cancelled. | A manager already approved or denied that time-off request, or you cancelled it. |
+| This request has changed. Please check its current status. | The time-off request changed (perhaps in another tab, or a manager reviewed it) while you were editing. Check the list and try again. |
 | Email already belongs to this business | That person is already on your team. |
 | This invitation is invalid or has already been used. | The link expired (after 7 days) or was already used. Ask the owner for a new invitation. |
 
@@ -223,7 +236,7 @@ reviewed it.
 - Every page works without JavaScript and with only a keyboard. Press **Tab** on any page to reveal **Skip
   to main content**.
 - The current page is marked in the menu for screen readers as well as visually.
-- Statuses such as Draft, Published, Pending, Approved and Denied are always written out, never shown by
+- Statuses such as Draft, Published, Pending, Approved, Denied and Cancelled are always written out, never shown by
   colour alone.
 - Text and buttons meet WCAG AA colour contrast, and pages reflow on a phone without sideways scrolling.
 

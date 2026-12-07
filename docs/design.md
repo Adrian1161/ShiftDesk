@@ -17,7 +17,7 @@ the [deployment guide](deployment.md).
 | **ScheduleWeek** | One week of a business's schedule, starting on a Monday, either `draft` or `published`. |
 | **Shift** | A work slot in a week (start and end time) assigned to a Membership. One person's shifts can't overlap. |
 | **SwapRequest** | An employee offering one of their shifts: `offered`, then `accepted` by a coworker, then `approved` or `rejected` by a manager. |
-| **TimeOffRequest** | A date range a Membership asks to be off: `pending`, then `approved` or `denied` by a manager. |
+| **TimeOffRequest** | A date range a Membership asks to be off: `pending`, then `approved` or `denied` by a manager, or `cancelled` by the person who asked. A `lock_version` column stops an edit from overwriting a change made at the same time. |
 | **Availability** | A weekly window when a Membership can work (day of week, start and end time). Managers and employees enter it on **My availability**, and shift offers only show shifts that fit it. |
 
 The `Employee` table in the ERD is left over from the first version of the app. Roles now live on
@@ -82,7 +82,7 @@ Every page checks the signed-in person's role **at the business being viewed**. 
 | See my upcoming shifts, offer or accept a shift swap | ✓ | ✓ | |
 | Approve or reject a swap | | ✓ | ✓ |
 | Set my weekly availability | ✓ | ✓ | |
-| Request time off | ✓ | ✓ | |
+| Request, edit or cancel my time off | ✓ | ✓ | |
 | Approve or deny time off | | ✓ | |
 | Invite employees, change roles and hourly rates, remove staff | | | ✓ |
 | Weekly labor summary | | | ✓ |
@@ -134,10 +134,15 @@ A shift can only have one open (offered or accepted) swap at a time. The databas
 stateDiagram-v2
     [*] --> pending: employee submits dates (not in the past, end not before start)
     pending --> approved: manager approves (blocked if it overlaps the employee's shifts)
+    pending --> pending: employee edits the dates
     pending --> denied: manager denies
+    pending --> cancelled: employee cancels
     approved --> [*]
     denied --> [*]
+    cancelled --> [*]
 ```
+
+Only a pending request can be edited or cancelled. Once it is approved, denied or cancelled, it can't change.
 
 ### 6. Shift swap, step by step
 
