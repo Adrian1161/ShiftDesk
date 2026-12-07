@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_183827) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_211132) do
   create_table "availabilities", force: :cascade do |t|
     t.integer "membership_id", null: false
     t.integer "day_of_week", null: false
@@ -104,6 +104,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_183827) do
     t.string "status", default: "pending", null: false
     t.integer "reviewed_by_id"
     t.datetime "reviewed_at"
+    t.integer "lock_version", default: 0, null: false
     t.index ["membership_id"], name: "index_time_off_requests_on_membership_id"
     t.index ["reviewed_by_id"], name: "index_time_off_requests_on_reviewed_by_id"
     t.index ["status"], name: "index_time_off_requests_on_status"

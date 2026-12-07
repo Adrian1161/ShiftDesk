@@ -2,19 +2,23 @@ class TimeOffRequestsController < ApplicationController
   before_action :require_login
   before_action :load_memberships, only: [ :new, :create ]
   before_action :set_time_off_request, only: [ :approve, :deny ]
+  before_action :set_own_request, only: [ :edit, :update, :cancel ]
+  before_action :require_pending_request, only: [ :edit, :update, :cancel ]
+
+  rescue_from ActiveRecord::StaleObjectError, with: :handle_stale_request
 
   def index
     manager_business_ids = current_user.memberships.where(role: "manager").select(:business_id)
 
     @time_off_requests = TimeOffRequest
-      .includes(membership: [ :user, :business ], reviewed_by: :user)
-      .where(
-        "time_off_requests.membership_id IN (?) OR memberships.business_id IN (?)",
-        current_user.memberships.select(:id),
-        manager_business_ids
-      )
-      .references(:membership)
-      .order(created_at: :desc)
+                           .includes(membership: [ :user, :business ], reviewed_by: :user)
+                           .where(
+                             "time_off_requests.membership_id IN (?) OR memberships.business_id IN (?)",
+                             current_user.memberships.select(:id),
+                             manager_business_ids
+                           )
+                           .references(:membership)
+                           .order(created_at: :desc)
   end
 
   # loads the current user's memberships with their associated businesses
@@ -36,6 +40,22 @@ class TimeOffRequestsController < ApplicationController
     else
       render :new, status: :unprocessable_content
     end
+  end
+
+  def edit
+  end
+
+  def update
+    if @time_off_request.update(update_params)
+      redirect_to time_off_requests_path, notice: "Time-off request updated."
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  def cancel
+    @time_off_request.update!(status: "cancelled")
+    redirect_to time_off_requests_path, notice: "Time-off request cancelled."
   end
 
   def approve
@@ -85,16 +105,36 @@ class TimeOffRequestsController < ApplicationController
     manager_business_ids = current_user.memberships.where(role: "manager").pluck(:business_id)
 
     @time_off_requests = TimeOffRequest
-      .includes(membership: [ :user, :business ], reviewed_by: :user)
-      .where(
-        "time_off_requests.membership_id IN (?) OR memberships.business_id IN (?)",
-        employee_membership_ids.presence || [ -1 ],
-        manager_business_ids.presence || [ -1 ]
-      ).references(:membership).order(created_at: :desc)
+                           .includes(membership: [ :user, :business ], reviewed_by: :user)
+                           .where(
+                             "time_off_requests.membership_id IN (?) OR memberships.business_id IN (?)",
+                             employee_membership_ids.presence || [ -1 ],
+                             manager_business_ids.presence || [ -1 ]
+                           ).references(:membership).order(created_at: :desc)
   end
 
   # it is defining what elements are allowed to be submitted in the request
   def request_params
     params.require(:time_off_request).permit(:membership_id, :start_date, :end_date)
+  end
+
+  def set_own_request
+    @time_off_request = TimeOffRequest
+                          .where(membership_id: current_user.memberships.select(:id))
+                          .find(params[:id])
+  end
+
+  def require_pending_request
+    return if @time_off_request.pending?
+
+    redirect_to time_off_requests_path, alert: "Only pending requests can be edited or cancelled."
+  end
+
+  def handle_stale_request
+    redirect_to time_off_requests_path, alert: "This request has changed. Please check its current status."
+  end
+
+  def update_params
+    params.require(:time_off_request).permit(:start_date, :end_date, :lock_version)
   end
 end
