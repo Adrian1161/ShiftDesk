@@ -1,5 +1,5 @@
 class TimeOffRequest < ApplicationRecord
-  STATUSES = [ "pending", "approved", "denied" ].freeze
+  STATUSES = [ "pending", "approved", "denied", "cancelled" ].freeze
 
   belongs_to :membership
   belongs_to :reviewed_by, class_name: "Membership", optional: true
@@ -7,7 +7,7 @@ class TimeOffRequest < ApplicationRecord
   validates :start_date, :end_date, presence: true
   validates :status, presence: true, inclusion: { in: STATUSES }
 
-  validate :dates_cannot_be_in_the_past, on: :create
+  validate :dates_cannot_be_in_the_past, if: :dates_changed?
   validate :end_date_cannot_be_before_start_date
   validate :no_overlapping_shifts_when_approved
 
@@ -46,6 +46,7 @@ class TimeOffRequest < ApplicationRecord
 
   def review!(target_status, reviewer)
     validate_reviewer!(reviewer)
+    raise ArgumentError, "Only pending requests can be reviewed" unless pending?
 
     transaction do
       self.status = target_status
@@ -69,6 +70,10 @@ class TimeOffRequest < ApplicationRecord
     if end_date.present? && end_date < Date.current
       errors.add(:end_date, "cannot be in the past")
     end
+  end
+
+  def dates_changed?
+    new_record? || will_save_change_to_start_date? || will_save_change_to_end_date?
   end
 
   def end_date_cannot_be_before_start_date
