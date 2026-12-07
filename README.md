@@ -6,6 +6,8 @@ manage their team and watch labor costs.
 
 **Live app:** <https://shiftdesk-green-team-61f700afc78e.herokuapp.com>
 
+**Project link:** <https://github.com/users/Adrian1161/projects/1>
+
 ## What it does
 
 | Role | Can |
