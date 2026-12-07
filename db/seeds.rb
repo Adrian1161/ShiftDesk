@@ -25,6 +25,13 @@ if Rails.env.development? || ENV["SEED_DEMO_DATA"] == "true"
     [ role, business.memberships.find_or_create_by!(user: user) { |membership| membership.role = role } ]
   end
 
+  # Weekday availability (8 AM to 6 PM) for the staff, so shift offers between them show up.
+  members.values_at("manager", "employee").each do |membership|
+    (1..5).each do |wday|
+      membership.availabilities.find_or_create_by!(day_of_week: wday, start_time: "08:00", end_time: "18:00")
+    end
+  end
+
   week = business.schedule_weeks.find_or_create_by!(week_start: Date.current.next_week)
   if week.shifts.none?
     week.days.first(5).each do |day|

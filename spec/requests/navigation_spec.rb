@@ -60,7 +60,7 @@ RSpec.describe "Shared layout and navigation", type: :request do
       sign_in(member("employee", "Sam Employee"))
       follow_redirect!
 
-      expect(nav_labels).to eq([ "Home", "My upcoming shifts", "Shift offers", "Schedules",
+      expect(nav_labels).to eq([ "Home", "My upcoming shifts", "Shift offers", "My availability", "Schedules",
                                  "Request time off", "Time-off requests" ])
       expect(response.body).to include("Signed in as Sam Employee", "Sign out")
     end
@@ -69,7 +69,7 @@ RSpec.describe "Shared layout and navigation", type: :request do
       sign_in(member("manager", "Morgan Manager"))
       follow_redirect!
 
-      expect(nav_labels).to eq([ "Home", "My upcoming shifts", "Shift offers", "Schedules",
+      expect(nav_labels).to eq([ "Home", "My upcoming shifts", "Shift offers", "My availability", "Schedules",
                                  "Pending swap approvals", "Request time off", "Time-off requests" ])
     end
 

@@ -7,6 +7,30 @@ Feature: Create and assign shifts
     Given "Walmart" has a manager "Adrian Manager" and an employee "Jeff Employee"
     And "Walmart" has a draft schedule for the week of "2026-11-02"
 
+  Scenario: Manager starts a new week
+    Given today is "2026-11-04 12:00"
+    And I am signed in as "Adrian Manager"
+    When I start a new week containing "2026-11-12"
+    Then I should see "Week of Nov 9, 2026 created as a draft."
+    And I should see "Draft: employees cannot see this schedule yet."
+
+  Scenario: Manager cannot start a week that has already ended
+    Given today is "2026-11-04 12:00"
+    And I am signed in as "Adrian Manager"
+    When I start a new week containing "2026-10-20"
+    Then I should see "You can't start a week that has already ended."
+
+  Scenario: Starting a week that already exists opens it instead
+    Given today is "2026-11-04 12:00"
+    And I am signed in as "Adrian Manager"
+    When I start a new week containing "2026-11-04"
+    Then I should see "Week of Nov 2, 2026 already exists."
+
+  Scenario: Employee cannot start a new week
+    Given I am signed in as "Jeff Employee"
+    When I go to the schedules for "Walmart"
+    Then I should not see a "Start week" button
+
   Scenario: Manager creates and assigns a shift
     Given I am signed in as "Adrian Manager"
     When I create a shift for "Jeff Employee" on "2026-11-03" from "09:00" to "17:00"

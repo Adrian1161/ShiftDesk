@@ -99,6 +99,15 @@ When("the manager approves the swap request") do
     patch approve_business_swap_approval_path(@business, @swap_request)
 end
 
+When("the business owner approves the swap request") do
+  owner = User.create!(name: "Olivia Owner", email: "owner@example.com",
+                       password: "secret123", password_confirmation: "secret123")
+  Membership.create!(user: owner, business: @business, role: "owner")
+  post session_path, { email: owner.email, password: "secret123" }
+
+  patch approve_business_swap_approval_path(@business, @swap_request)
+end
+
 Then("the swap request should be approved") do
   expect(@swap_request.reload.status).to eq("approved")
 end

@@ -306,6 +306,13 @@ main:focus {
   color: var(--alert-text);
 }
 
+/* Neutral: the person withdrew it, so it is neither good nor bad. --muted is 7.6:1 on --table-head. */
+.status-cancelled {
+  background: var(--table-head);
+  border-color: var(--field-border);
+  color: var(--muted);
+}
+
 /* ---------- Buttons ---------- */
 
 button,
@@ -425,6 +432,14 @@ textarea {
 
 .inline-form .field {
   margin: 0;
+}
+
+/* Help text under a form field, linked to it with aria-describedby. */
+.hint {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  max-width: 32rem;
 }
 
 /* ---------- Tables ---------- */

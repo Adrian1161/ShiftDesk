@@ -21,6 +21,12 @@ Feature: Swap Approvals
         Then the swap request should be approved
         And the shift should belong to the employee who accepted it
 
+    Scenario: Owner approves a pending swap
+        Given a shift swap has been accepted by another employee
+        When the business owner approves the swap request
+        Then the swap request should be approved
+        And the shift should belong to the employee who accepted it
+
     Scenario: Manager rejects a pending swap
         Given a shift swap has been accepted by another employee
         When the manager rejects the swap request

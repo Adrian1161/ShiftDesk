@@ -123,4 +123,65 @@ RSpec.describe "Publishing a week's schedule", type: :request do
       expect(schedule_week.reload).to be_draft
     end
   end
+
+  describe "starting a new week" do
+    around { |example| travel_to(Time.zone.local(2026, 11, 4, 12)) { example.run } }
+
+    def start_week(date)
+      post business_schedule_weeks_path(business), params: { week_start: date }
+    end
+
+    context "as a manager" do
+      before { sign_in(manager) }
+
+      it "shows the form on the schedules page" do
+        get business_schedule_weeks_path(business)
+
+        expect(response.body).to include("Start a new week", "Week containing")
+      end
+
+      it "creates a draft week starting on the Monday of the chosen date" do
+        expect { start_week("2026-11-12") }.to change(ScheduleWeek, :count).by(1)
+
+        new_week = business.schedule_weeks.find_by!(week_start: Date.new(2026, 11, 9))
+        expect(new_week).to be_draft
+        expect(response).to redirect_to(business_schedule_week_path(business, new_week))
+        expect(flash[:notice]).to eq("Week of Nov 9, 2026 created as a draft. Add shifts, then publish it.")
+      end
+
+      # The week of Nov 2 is both the current week and already exists (see the before block at the top).
+      it "opens the existing week instead of creating a duplicate" do
+        expect { start_week("2026-11-05") }.not_to change(ScheduleWeek, :count)
+        expect(response).to redirect_to(business_schedule_week_path(business, schedule_week))
+        expect(flash[:alert]).to eq("Week of Nov 2, 2026 already exists.")
+      end
+
+      it "refuses a week that has already ended" do
+        expect { start_week("2026-10-28") }.not_to change(ScheduleWeek, :count)
+        expect(flash[:alert]).to eq("You can't start a week that has already ended.")
+      end
+
+      it "refuses a date that isn't a real date" do
+        expect { start_week("not-a-date") }.not_to change(ScheduleWeek, :count)
+        expect(response).to redirect_to(business_schedule_weeks_path(business))
+        expect(flash[:alert]).to eq("Choose a valid date.")
+      end
+    end
+
+    it "lets the owner start a week" do
+      sign_in(member("owner", "Alex Owner"))
+
+      expect { start_week("2026-11-12") }.to change(ScheduleWeek, :count).by(1)
+    end
+
+    it "forbids employees, who don't see the form" do
+      sign_in(employee)
+
+      get business_schedule_weeks_path(business)
+      expect(response.body).not_to include("Start a new week")
+
+      expect { start_week("2026-11-12") }.not_to change(ScheduleWeek, :count)
+      expect(response).to have_http_status(:forbidden)
+    end
+  end
 end

@@ -2,14 +2,27 @@
 
 ## System Architecture
 
-### User
-Represents both managers and employees. Stores authentication details, role, and association to a business.  
+ShiftDesk is a server-rendered Ruby on Rails 8.1 app. It uses SQLite in development and test and
+PostgreSQL on Heroku in production. Setup is in the [development guide](development.md) and production in
+the [deployment guide](deployment.md).
 
-### Business
-Represents the organization for multi-tenant isolation, owning users, shifts, and requests.  
+### Main models
 
-### Shift
-Represents a scheduled work slot. Stores start and end timestamps.
+| Model | What it represents |
+|---|---|
+| **User** | A person who can sign in: name, email and password (stored with `has_secure_password`). A user has no role by themselves. |
+| **Business** | One team or workplace. Everything else is kept separate per business. |
+| **Membership** | Joins a User to a Business and holds their `role` there (owner, manager or employee) and `hourly_rate`. One person can belong to several businesses with a different role in each. |
+| **Invitation** | An owner's invite for an email address to join their business. The link is signed, lasts 7 days and works once. |
+| **ScheduleWeek** | One week of a business's schedule, starting on a Monday, either `draft` or `published`. |
+| **Shift** | A work slot in a week (start and end time) assigned to a Membership. One person's shifts can't overlap. |
+| **SwapRequest** | An employee offering one of their shifts: `offered`, then `accepted` by a coworker, then `approved` or `rejected` by a manager. |
+| **TimeOffRequest** | A date range a Membership asks to be off: `pending`, then `approved` or `denied` by a manager, or `cancelled` by the person who asked. A `lock_version` column stops an edit from overwriting a change made at the same time. |
+| **Availability** | A weekly window when a Membership can work (day of week, start and end time). Managers and employees enter it on **My availability**, and shift offers only show shifts that fit it. |
+
+The `Employee` table in the ERD is left over from the first version of the app. Roles now live on
+Membership, and no page uses `Employee` any more; only `spec/models/access_policy_spec.rb` still creates
+one.
 
 ## Diagrams
 
@@ -65,10 +78,11 @@ Every page checks the signed-in person's role **at the business being viewed**. 
 | Action | Employee | Manager | Owner |
 |---|:-:|:-:|:-:|
 | See published schedules | ✓ | ✓ | ✓ |
-| See draft schedules, create/edit/delete shifts, publish a week | | ✓ | ✓ |
+| Start a new week, see drafts, create/edit/delete shifts, publish a week | | ✓ | ✓ |
 | See my upcoming shifts, offer or accept a shift swap | ✓ | ✓ | |
 | Approve or reject a swap | | ✓ | ✓ |
-| Request time off | ✓ | ✓ | |
+| Set my weekly availability | ✓ | ✓ | |
+| Request, edit or cancel my time off | ✓ | ✓ | |
 | Approve or deny time off | | ✓ | |
 | Invite employees, change roles and hourly rates, remove staff | | | ✓ |
 | Weekly labor summary | | | ✓ |
@@ -81,9 +95,9 @@ The nav bar shows only the pages a person may use. It is built in `app/helpers/n
 flowchart TB
     visitor(["Signed out"]) --> reg["Register a business"] & signin["Sign in"]
 
-    employee(["Employee"]) --> home1["Home"] & up1["My upcoming shifts"] & offers1["Shift offers"] & sched1["Schedules"] & tor1["Request time off"] & tol1["Time-off requests"]
+    employee(["Employee"]) --> home1["Home"] & up1["My upcoming shifts"] & offers1["Shift offers"] & avail1["My availability"] & sched1["Schedules"] & tor1["Request time off"] & tol1["Time-off requests"]
 
-    manager(["Manager"]) --> home2["Home"] & up2["My upcoming shifts"] & offers2["Shift offers"] & sched2["Schedules"] & appr2["Pending swap approvals"] & tor2["Request time off"] & tol2["Time-off requests"]
+    manager(["Manager"]) --> home2["Home"] & up2["My upcoming shifts"] & offers2["Shift offers"] & avail2["My availability"] & sched2["Schedules"] & appr2["Pending swap approvals"] & tor2["Request time off"] & tol2["Time-off requests"]
 
     owner(["Owner"]) --> home3["Home"] & sched3["Schedules"] & appr3["Pending swap approvals"] & inv3["Invite an employee"] & labor3["Weekly labor summary"]
 ```
@@ -120,10 +134,15 @@ A shift can only have one open (offered or accepted) swap at a time. The databas
 stateDiagram-v2
     [*] --> pending: employee submits dates (not in the past, end not before start)
     pending --> approved: manager approves (blocked if it overlaps the employee's shifts)
+    pending --> pending: employee edits the dates
     pending --> denied: manager denies
+    pending --> cancelled: employee cancels
     approved --> [*]
     denied --> [*]
+    cancelled --> [*]
 ```
+
+Only a pending request can be edited or cancelled. Once it is approved, denied or cancelled, it can't change.
 
 ### 6. Shift swap, step by step
 

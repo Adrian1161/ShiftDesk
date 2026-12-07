@@ -12,7 +12,8 @@ Rails.application.routes.draw do
     resources :invitations, only: [ :new, :create ]
     resources :memberships, only: [ :update, :destroy ]
     resource :labor_summary, only: :show
-    resources :schedule_weeks, only: [ :index, :show ] do
+    resources :availabilities, only: [ :index, :create, :destroy ]
+    resources :schedule_weeks, only: [ :index, :show, :create ] do
       patch :publish, on: :member
       resources :shifts, only: [ :new, :create, :edit, :update, :destroy ]
     end
