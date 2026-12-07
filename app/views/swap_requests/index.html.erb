@@ -29,7 +29,10 @@
     </tbody>
   </table>
 <% else %>
-  <p class="empty-state">No shift offers fit your availability, time off, and schedule.</p>
+  <p class="empty-state">
+    No shift offers fit your availability, time off, and schedule.
+    <%= link_to "Check my availability", business_availabilities_path(@business) %>
+  </p>
 <% end %>
 
 <% if @accepted_by_me.any? %>

@@ -53,16 +53,31 @@ Without SMTP settings, invitations are saved but no email goes out. To send them
 heroku config:set SMTP_HOST=smtp.example.com SMTP_PORT=587 SMTP_USER=... SMTP_PASSWORD=... MAIL_FROM=no-reply@example.com
 ```
 
-## Deploying after that
+## Deploying after each merge (automatic)
 
-Option A, automatic (recommended for the team): in the Heroku dashboard, open the app, then
-**Deploy → Deployment method → GitHub**, connect the `ShiftDesk` repository, choose the `main` branch, tick
-**Wait for CI to pass before deploy**, and click **Enable Automatic Deploys**. Every merged pull request
-then goes live once the GitHub Actions checks pass.
+The Heroku app `shiftdesk-green-team` is connected to the GitHub repository with automatic deploys from
+`main` and **Wait for CI to pass before deploy** turned on. So when a pull request is merged:
 
-Option B, by hand: `git push heroku main`.
+1. GitHub Actions runs the checks in `.github/workflows/ci.yml` on the new `main` commit.
+2. If every check passes, Heroku builds and releases that commit. If any check fails, Heroku skips it.
+3. The `release` line in the `Procfile` runs any new migrations before the new version goes live.
 
-New migrations run automatically through the `release` line in the `Procfile`.
+Each deploy is listed in the Heroku dashboard under **Activity**. Don't also run `git push heroku main`
+while automatic deploys are on, or an older commit could replace a newer one.
+
+How it was set up (needs admin access to the GitHub repository):
+
+1. Heroku dashboard → **Account settings → Applications → GitHub**: connect, and grant access to the
+   GitHub organization that owns the repository (an org owner may have to approve it under the
+   organization's **Settings → Third-party access**).
+2. App → **Deploy → Deployment method → GitHub**: pick the organization, search `ShiftDesk`, **Connect**.
+3. **Automatic deploys**: branch `main`, tick **Wait for CI to pass before deploy**,
+   **Enable Automatic Deploys**.
+
+### Deploying by hand (fallback)
+
+If automatic deploys are off, link your clone once with `heroku git:remote -a shiftdesk-green-team`,
+pull the latest `main`, check that its CI run is green on GitHub, then run `git push heroku main`.
 
 ## Troubleshooting
 

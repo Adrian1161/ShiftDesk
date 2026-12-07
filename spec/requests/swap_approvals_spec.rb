@@ -72,6 +72,15 @@ RSpec.describe "Swap approvals", type: :request do
         expect(shift.reload.membership).to eq(jeff)
     end
 
+    it "allows the owner to approve a swap request" do
+        swap_request
+        sign_in(member("Alex Owner", role: "owner"))
+        patch approve_business_swap_approval_path(business, swap_request)
+        expect(swap_request.reload.status).to eq("approved")
+        expect(shift.reload.membership).to eq(jeff)
+        expect(flash[:notice]).to eq("Swap request approved successfully.")
+    end
+
     it "allows a manager to deny a swap request" do
         swap_request
         sign_in(manager)

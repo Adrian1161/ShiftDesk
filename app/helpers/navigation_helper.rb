@@ -16,6 +16,7 @@ module NavigationHelper
       { label: "Home", path: business_path(business), roles: EVERYONE },
       { label: "My upcoming shifts", path: business_upcoming_shifts_path(business), roles: STAFF },
       { label: "Shift offers", path: business_swap_requests_path(business), roles: STAFF },
+      { label: "My availability", path: business_availabilities_path(business), roles: STAFF },
       { label: "Schedules", path: business_schedule_weeks_path(business), roles: EVERYONE },
       { label: "Pending swap approvals", path: business_swap_approvals_path(business), roles: SCHEDULERS },
       { label: "Request time off", path: new_time_off_request_path, roles: STAFF },

@@ -1,0 +1,60 @@
+<% content_for :title, "My availability · #{@business.name}" %>
+
+<h1>My availability</h1>
+<p>Add the times you can usually work each week at <%= @business.name %>. Shift offers only show shifts that
+  fit inside these times.</p>
+
+<% if @availability.errors.any? %>
+  <p class="error-summary" role="alert"><%= @availability.errors.full_messages.to_sentence %></p>
+<% end %>
+
+<section aria-labelledby="add-window-heading">
+  <h2 id="add-window-heading">Add a time</h2>
+  <%= form_with model: [ @business, @availability ], class: "inline-form" do |form| %>
+    <div class="field">
+      <%= form.label :day_of_week, "Day" %>
+      <%= form.select :day_of_week, availability_day_options, {}, required: true %>
+    </div>
+    <div class="field">
+      <%= form.label :start_time, "From" %>
+      <%= form.time_field :start_time, required: true %>
+    </div>
+    <div class="field">
+      <%= form.label :end_time, "To" %>
+      <%= form.time_field :end_time, required: true %>
+    </div>
+    <%= form.submit "Add time" %>
+  <% end %>
+</section>
+
+<h2>Your weekly times</h2>
+<% if @windows.any? %>
+  <table>
+    <caption>Times you can work each week</caption>
+    <thead>
+      <tr>
+        <th scope="col">Day</th>
+        <th scope="col">From</th>
+        <th scope="col">To</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @windows.each do |window| %>
+        <tr>
+          <td><%= Date::DAYNAMES[window.day_of_week] %></td>
+          <td><%= window.start_time.strftime("%-I:%M %p") %></td>
+          <td><%= window.end_time.strftime("%-I:%M %p") %></td>
+          <td class="actions">
+            <%= button_to "Remove", business_availability_path(@business, window), method: :delete,
+                  class: "button-danger", aria: { label: "Remove #{availability_window(window)}" } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="empty-state">You haven't added any times yet, so no shift offers will be shown to you.</p>
+<% end %>
+
+<p><%= link_to "See shift offers", business_swap_requests_path(@business) %></p>

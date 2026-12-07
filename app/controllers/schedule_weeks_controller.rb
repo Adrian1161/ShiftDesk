@@ -2,10 +2,28 @@ class ScheduleWeeksController < ApplicationController
   before_action :require_login
   before_action :set_business
   before_action :set_schedule_week, only: [ :show, :publish ]
-  before_action :require_schedule_manager, only: :publish
+  before_action :require_schedule_manager, only: [ :publish, :create ]
 
   def index
     @schedule_weeks = visible_schedule_weeks.order(week_start: :desc)
+  end
+
+  # Starts a draft week. Any date in the week works; ScheduleWeek moves it back to that week's Monday.
+  def create
+    date = parse_date(params[:week_start])
+    return redirect_to business_schedule_weeks_path(@business), alert: "Choose a valid date." unless date
+
+    if date.beginning_of_week(:monday) < Date.current.beginning_of_week(:monday)
+      return redirect_to business_schedule_weeks_path(@business), alert: "You can't start a week that has already ended."
+    end
+
+    schedule_week = @business.schedule_weeks.find_or_initialize_by(week_start: date.beginning_of_week(:monday))
+    if schedule_week.persisted?
+      redirect_to [ @business, schedule_week ], alert: "#{schedule_week} already exists."
+    else
+      schedule_week.save!
+      redirect_to [ @business, schedule_week ], notice: "#{schedule_week} created as a draft. Add shifts, then publish it."
+    end
   end
 
   def show
@@ -41,5 +59,11 @@ class ScheduleWeeksController < ApplicationController
 
   def require_schedule_manager
     head :forbidden unless @membership.manages_schedule?
+  end
+
+  def parse_date(value)
+    Date.iso8601(value.to_s)
+  rescue Date::Error
+    nil
   end
 end

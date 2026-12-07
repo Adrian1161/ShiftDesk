@@ -216,6 +216,16 @@ RSpec.describe SwapRequest, type: :model do
       expect(error_text).to include(second.starts_at.strftime("%Y-%m-%d %H:%M"))
     end
 
+    it "lets the business owner approve a swap" do
+      owner_user = User.create!(name: "Alex Owner", email: "alex-owner@example.com", password: "secret123")
+      owner = Membership.create!(user: owner_user, business: business, role: "owner")
+
+      pending_swap.approve!(owner)
+
+      expect(pending_swap.reload).to be_approved
+      expect(shift.reload.membership).to eq(casey)
+    end
+
     it "prevents non-manager from approving a swap" do
       expect { pending_swap.approve!(casey) }.to raise_error(ArgumentError)
       expect(pending_swap.reload).to be_accepted

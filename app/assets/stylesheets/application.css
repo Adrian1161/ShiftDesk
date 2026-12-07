@@ -427,6 +427,14 @@ textarea {
   margin: 0;
 }
 
+/* Help text under a form field, linked to it with aria-describedby. */
+.hint {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  max-width: 32rem;
+}
+
 /* ---------- Tables ---------- */
 
 table {

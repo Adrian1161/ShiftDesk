@@ -1,4 +1,10 @@
 
+When("I start a new week containing {string}") do |date|
+  within("nav[aria-label='Main']") { click_link "Schedules" }
+  fill_in "Week containing", with: date
+  click_button "Start week"
+end
+
 When("I create a shift for {string} on {string} from {string} to {string}") do |employee_name, date, start_time, end_time|
   membership = Membership.joins(:user).find_by!(users: { name: employee_name })
   schedule_week = membership.business.schedule_weeks.first!

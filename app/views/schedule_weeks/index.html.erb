@@ -2,6 +2,21 @@
 
 <h1>Schedules for <%= @business.name %></h1>
 
+<% if @membership.manages_schedule? %>
+  <section aria-labelledby="new-week-heading">
+    <h2 id="new-week-heading">Start a new week</h2>
+    <%= form_with url: business_schedule_weeks_path(@business), class: "inline-form" do |form| %>
+      <div class="field">
+        <%= form.label :week_start, "Week containing" %>
+        <%= form.date_field :week_start, value: Date.current.next_week, required: true,
+              aria: { describedby: "week-start-hint" } %>
+        <p id="week-start-hint" class="hint">Pick any day; the week starts on that Monday. It starts as a draft only you can see.</p>
+      </div>
+      <%= form.submit "Start week" %>
+    <% end %>
+  </section>
+<% end %>
+
 <% if @schedule_weeks.any? %>
   <ul class="card-list">
     <% @schedule_weeks.each do |schedule_week| %>
@@ -13,6 +28,8 @@
       </li>
     <% end %>
   </ul>
+<% elsif @membership.manages_schedule? %>
+  <p class="empty-state">No weeks yet. Start one above.</p>
 <% else %>
   <p class="empty-state">No schedules have been published yet.</p>
 <% end %>

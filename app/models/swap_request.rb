@@ -55,11 +55,12 @@ class SwapRequest < ApplicationRecord
 
   private
 
+  # Owners run the schedule too, so they can review swaps like managers (same rule as the approvals page).
   def validate_reviewer!(reviewer)
     unless reviewer.is_a?(Membership) &&
            reviewer.business_id == shift&.schedule_week&.business_id &&
-           reviewer.role == "manager"
-      raise ArgumentError, "Only a manager in the same business can review this swap request"
+           reviewer.manages_schedule?
+      raise ArgumentError, "Only a manager or owner in the same business can review this swap request"
     end
   end
 
