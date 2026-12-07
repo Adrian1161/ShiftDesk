@@ -1,9 +1,9 @@
 class TimeOffRequestsController < ApplicationController
   before_action :require_login
-  before_action :load_memberships, only: [:new, :create]
-  before_action :set_time_off_request, only: [:approve, :deny]
-  before_action :set_own_request, only: [:edit, :update, :cancel]
-  before_action :require_pending_request, only: [:edit, :update, :cancel]
+  before_action :load_memberships, only: [ :new, :create ]
+  before_action :set_time_off_request, only: [ :approve, :deny ]
+  before_action :set_own_request, only: [ :edit, :update, :cancel ]
+  before_action :require_pending_request, only: [ :edit, :update, :cancel ]
 
   rescue_from ActiveRecord::StaleObjectError, with: :handle_stale_request
 
@@ -11,7 +11,7 @@ class TimeOffRequestsController < ApplicationController
     manager_business_ids = current_user.memberships.where(role: "manager").select(:business_id)
 
     @time_off_requests = TimeOffRequest
-                           .includes(membership: [:user, :business], reviewed_by: :user)
+                           .includes(membership: [ :user, :business ], reviewed_by: :user)
                            .where(
                              "time_off_requests.membership_id IN (?) OR memberships.business_id IN (?)",
                              current_user.memberships.select(:id),
@@ -105,11 +105,11 @@ class TimeOffRequestsController < ApplicationController
     manager_business_ids = current_user.memberships.where(role: "manager").pluck(:business_id)
 
     @time_off_requests = TimeOffRequest
-                           .includes(membership: [:user, :business], reviewed_by: :user)
+                           .includes(membership: [ :user, :business ], reviewed_by: :user)
                            .where(
                              "time_off_requests.membership_id IN (?) OR memberships.business_id IN (?)",
-                             employee_membership_ids.presence || [-1],
-                             manager_business_ids.presence || [-1]
+                             employee_membership_ids.presence || [ -1 ],
+                             manager_business_ids.presence || [ -1 ]
                            ).references(:membership).order(created_at: :desc)
   end
 

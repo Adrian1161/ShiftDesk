@@ -1,5 +1,5 @@
 class TimeOffRequest < ApplicationRecord
-  STATUSES = ["pending", "approved", "denied", "cancelled"].freeze
+  STATUSES = [ "pending", "approved", "denied", "cancelled" ].freeze
 
   belongs_to :membership
   belongs_to :reviewed_by, class_name: "Membership", optional: true
